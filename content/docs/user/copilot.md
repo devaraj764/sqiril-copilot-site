@@ -87,3 +87,14 @@ Type `/` in the chat to see the list. Press Tab to complete.
 - `/flows` and `/find-flow <task>`: list or find flows for the current site (https sites only).
 - `/activity` and `/activity clear`: see or erase the activity log.
 - `/help`: list the commands, including flow commands from the site you are on.
+
+### Settings from the chat
+
+These are for you to type. The Copilot itself has no tool to read or change settings, so a web page cannot talk it into switching anything.
+
+- `/status`: the coding agent, model and mode in use, whether Hybrid Brain is on, which connectors are connected, and how many reminders you have.
+- `/agent` lists the coding agents and which are installed; `/agent codex` switches to one for your next message.
+- `/model` lists the current agent's models; `/model <name>` picks one (part of the name is enough) and `/model default` goes back to the agent's own setting.
+- `/settings [page]`: open the control panel on Settings, or on `brain`, `connectors`, `packs`, `files`, `usage`, `activity`, `chats`, `mcp`, `updates`, `setup` or `webtest`.
+
+`/agent` and `/model` wait while a task is running. Everything else (Hybrid Brain, memory, connector keys, site packs, Connect MCP) is changed in the control panel.

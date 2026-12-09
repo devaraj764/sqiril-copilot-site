@@ -150,12 +150,16 @@ start: http://127.0.0.1:5199/input.html
 
 `Hover over` moves a real pointer, which opens menus that only open on hover. `key by key` sends real key presses, so `keydown` handlers run (the page logs `a,b,`). Without `key by key`, `Type` sets the value and fires the `input` event, which is quicker and enough for most forms.
 
-## 8. Run a folder or one file
+## 8. Run all, some or one
 
 ```sh
 sqiril-copilot test .sqiril/tests/            # every .md and .json file in the folder, in name order
 sqiril-copilot test .sqiril/tests/press.md    # one file
+sqiril-copilot test --grep=press              # only tests whose file name or title contains "press"
+sqiril-copilot test --failed                  # only the tests that failed last time
 ```
+
+More ways to pick tests are in [Run only some tests]({% link developer/writing-tests.md %}#run-only-some-tests).
 
 The runner prints a summary line (`all 2 test(s) passed`). If Chrome is not connected, it prints `Chrome is not connected to Sqiril Copilot. Open Chrome with the extension installed and paired.` and exits with `2`. That code means "the tool did not run", which CI can tell apart from `1`, "a test failed".
 

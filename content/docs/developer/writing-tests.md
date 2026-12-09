@@ -72,14 +72,30 @@ If a label is reworded slightly ("Add to cart" became "Add to basket"), the runn
 
 ```sh
 sqiril-copilot test                              # every test in the project's .sqiril/tests
-sqiril-copilot test tests/                       # every .md and .json file in a folder
+sqiril-copilot test tests/                       # every .md and .json file in a folder and its subfolders
 sqiril-copilot test tests/checkout.md port=5173  # one file, with a placeholder filled
 ```
 
-With no path it looks for `.sqiril/tests` in the current folder, then in the folders above it. Tests in a folder run in name order.
+With no path it looks for `.sqiril/tests` in the current folder, then in the folders above it. Tests run in name order, subfolders included. Folders and files whose names start with `_` or `.` (such as `__screens__`) are skipped, so a `_drafts/` folder is a place for tests that should not run yet.
+
+### Run only some tests
+
+```sh
+sqiril-copilot test tests/login.md tests/checkout.md   # several files
+sqiril-copilot test .sqiril/tests/checkout-*.md        # a shell pattern: every matching file
+sqiril-copilot test .sqiril/tests/checkout/            # one subfolder
+sqiril-copilot test --grep=cart                        # tests whose file path or "# Title" contains "cart"
+sqiril-copilot test --failed                           # only the tests that failed last time
+```
+
+`--grep` ignores case and can be combined with paths: `sqiril-copilot test .sqiril/tests/checkout/ --grep=guest`. Group tests into subfolders (`checkout/`, `account/`) to run a whole area at once.
+
+`--failed` reads `.sqiril/.last-run.json`, where every run records each test it ran as passed or failed. Fix something, run `sqiril-copilot test --failed` until it is clean, then run everything once more. A failed run ends with a reminder of the command. Keep `.sqiril/.last-run.json` out of git (add it to `.gitignore`).
 
 | Option | What it does |
 |---|---|
+| `--grep=text` | Run only tests whose file path or title contains the text |
+| `--failed` | Run only the tests that failed the last time they ran |
 | `--slow[=ms]` | Pause before each step (default 500 ms) so you can watch |
 | `--lenient` | Let healed steps pass |
 | `--report=file.html` | Write one HTML page with every test and its steps. A failed test also shows its screenshot, last requests and console messages |
@@ -88,7 +104,7 @@ With no path it looks for `.sqiril/tests` in the current folder, then in the fol
 | `--publish[=folder]` | When every test passes, write `<folder>/.well-known/sqiril.json` (default folder `public`). See [Publishing your site file]({% link developer/site-file.md %}) |
 | `key=value` | Fill `{key}` placeholders in `start:` and `Go to` addresses |
 
-Exit code: `0` all passed, `1` a test failed (or publishing failed), `2` the runner could not reach Sqiril (no `.sqiril/tests` folder, core not started, not running, or Chrome not connected).
+Exit code: `0` all passed, `1` a test failed (or publishing failed), `2` nothing ran (no `.sqiril/tests` folder, a path that does not exist, a `--grep` that matches no test, core not started or not running, or Chrome not connected). `--failed` with nothing left to re-run prints so and exits `0`.
 
 The runner uses port 17871 unless `SQIRIL_PORT` is set. It switches the agent endpoint on for the run and back off at the end if it was off before.
 

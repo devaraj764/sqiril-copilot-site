@@ -21,12 +21,13 @@ my-app/
     GUIDE.md       how the app works, in a few lines
     flows/         how to do one task (sign in, check out, ...)
       checkout.md
-    tests/         tests: flows plus checks
+    tests/         tests: flows plus checks (subfolders are fine: tests/checkout/, tests/account/)
       guest-checkout.md
       __screens__/ baselines of visual checks (made by the runner)
+    .last-run.json which tests passed or failed last time, for --failed (made by the runner)
 ```
 
-Commit the whole folder. Your coding agent writes most of it while it tests, and you review it like code.
+Commit the whole folder, except `.last-run.json`: add `.sqiril/.last-run.json` to your `.gitignore`. Your coding agent writes most of it while it tests, and you review it like code.
 
 ### site.json
 
