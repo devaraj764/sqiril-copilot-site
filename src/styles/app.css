@@ -1,0 +1,108 @@
+/* The landing and download pages: Tailwind with the Sqiril app's own design tokens (src/renderer/src/index.css). */
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-pink: var(--pink);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: oklch(0.985 0.004 85);
+  --foreground: oklch(0.16 0.01 60);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.006 85);
+  --muted-foreground: oklch(0.47 0.01 60);
+  --primary: oklch(0.62 0.2 42);
+  --primary-foreground: oklch(0.18 0.02 40);
+  --pink: oklch(0.76 0.16 75);
+  --border: oklch(0.91 0.006 85);
+  --radius: 1rem;
+  color-scheme: light;
+}
+[data-theme=dark] {
+  --background: oklch(0.115 0.008 60);
+  --foreground: oklch(0.975 0.004 60);
+  --card: oklch(0.155 0.01 60);
+  --muted: oklch(0.2 0.012 60);
+  --muted-foreground: oklch(0.68 0.01 60);
+  --primary: oklch(0.7 0.19 45);
+  --pink: oklch(0.82 0.15 78);
+  --border: oklch(1 0 0 / 9%);
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  ::selection { background: color-mix(in oklch, var(--primary) 30%, transparent); }
+}
+
+@utility text-gradient {
+  background: linear-gradient(120deg, var(--primary) 0%, color-mix(in oklch, var(--primary) 45%, var(--pink)) 50%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-grid {
+  background-image: linear-gradient(to right, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 100%);
+}
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 12%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+@utility glass-pill {
+  background: color-mix(in oklch, var(--card) 72%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* The app window on the landing page plays its steps one after another, then holds. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes cursor {
+  0% { transform: translate(170px, 110px); opacity: 0; }
+  10% { opacity: 1; }
+  35%, 45% { transform: translate(0, 0); }
+  50% { transform: translate(0, 0) scale(0.82); }
+  55%, 100% { transform: translate(0, 0); }
+}
+@keyframes ring { 0%, 48% { opacity: 0; } 52%, 100% { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes scene-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.step-in { opacity: 0; animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.cursor-move { animation: cursor 3.2s ease-in-out 0.6s both; }
+.ring-in { opacity: 0; animation: ring 3.2s ease-out 0.6s forwards; }
+.shimmer { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.4s linear infinite; }
+.float { animation: float 6s ease-in-out infinite; }
+.scene-progress { transform-origin: left; animation: scene-progress 6.5s linear infinite; }
+
+/* Scroll-triggered section reveal (progressive: stays visible if JS is disabled or reduced motion is preferred). */
+[data-reveal] { transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+[data-reveal="hidden"] { opacity: 0; transform: translateY(16px); }
+[data-reveal="shown"] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step-in, .ring-in { animation: none; opacity: 1; }
+  .cursor-move, .shimmer, .float, .scene-progress { animation: none; }
+  [data-reveal="hidden"] { opacity: 1; transform: none; }
+}

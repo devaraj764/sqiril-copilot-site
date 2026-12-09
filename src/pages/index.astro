@@ -1,0 +1,121 @@
+---
+// The landing page. Every claim here is in the user guide (content/docs/user); keep them in step.
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { VERSION } from '../data/site.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+
+const asks = [
+  { icon: 'message', title: 'Email and messages', items: ['Reply to Priya, say I signed, and attach the contract', 'Find the invoice from March and forward it to accounts'] },
+  { icon: 'briefcase', title: 'Work', items: ['Apply to this job with my résumé', 'Fill in this expense form with my usual details'] },
+  { icon: 'pointer', title: 'Shopping and travel', items: ['Cheapest direct flight to Lisbon on the 14th?', 'Compare these three laptops on battery and weight'] },
+  { icon: 'search', title: 'Reading and research', items: ['What is this page about?', 'Tell me when this price drops below 2,000'] },
+];
+
+const pillars = [
+  { icon: 'globe', title: 'Your own Chrome', text: 'No new browser to adopt. It works in the Chrome you already use, so Google and every other sign-in already works.' },
+  { icon: 'layers', title: 'A Brain that remembers', text: 'People, places, preferences and what you did before, kept on your computer and used only when the task points at them.' },
+  { icon: 'search', title: 'Search by meaning', text: 'Hybrid Brain finds "budget restaurants" when you ask for "cheap places to eat", entirely locally and offline.' },
+  { icon: 'shield', title: 'Asks before it acts', text: 'Buying, sending, attaching files and deleting stop at a card that says what will happen. You approve it.' },
+];
+
+const parts = [
+  { t: 'Chrome extension', d: 'The chat in the side panel, and the bridge that acts on the tabs you allow.' },
+  { t: 'Local core', d: 'Runs the agent, the Brain and your flows. Listens on 127.0.0.1 only.' },
+  { t: 'Control panel', d: 'Brain, site packs, connectors, files, settings and chats, on a page the core serves.' },
+];
+---
+<Site title="Sqiril Copilot: an AI that does the work in the Chrome you already use" description="Ask in plain words and Sqiril Copilot clicks, types and fills in forms on real websites in your own Chrome, remembers what matters, and asks before anything risky. It runs on your computer.">
+  <section class="relative overflow-hidden">
+    <div class="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-45"></div>
+    <div class="pointer-events-none absolute left-1/2 top-[-16rem] -z-10 h-[36rem] w-[64rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-[130px]"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:pt-16">
+      <div class="mx-auto max-w-4xl text-center">
+        <a href={u('install/')} class="glass-pill group inline-flex items-center gap-2 rounded-full border border-border/80 py-1 pl-1.5 pr-3.5 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:border-primary/40 hover:text-foreground">
+          <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">v{VERSION}</span>
+          <span>Beta · Chrome on Linux, macOS &amp; Windows</span>
+          <Icon name="arrow" class="size-3 transition-transform group-hover:translate-x-0.5" />
+        </a>
+        <h1 class="mt-6 text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-[4.25rem] sm:leading-[1.02]">
+          Your AI does <span class="font-serif font-normal italic text-gradient">the work</span>, in the browser you already use.
+        </h1>
+        <p class="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+          Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs, remembers what matters, and <span class="font-medium text-foreground">asks before it sends, buys or deletes anything.</span>
+        </p>
+        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Install Sqiril Copilot</a>
+          <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium shadow-xs backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-muted">See what it does <Icon name="arrow" class="size-4" /></a>
+        </div>
+        <pre class="mx-auto mt-8 inline-block rounded-xl border border-border bg-card/80 px-5 py-3 text-left font-mono text-[13px] shadow-xs">npm install -g sqiril-copilot &amp;&amp; sqiril-copilot</pre>
+      </div>
+
+      <!-- a small picture of the side panel -->
+      <div class="mx-auto mt-12 max-w-md">
+        <div class="overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-primary/10">
+          <div class="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2.5 text-xs font-medium text-muted-foreground"><img src={u('favicon.svg')} alt="" class="size-4 rounded" /> Sqiril Copilot</div>
+          <div class="space-y-3 p-4 text-sm">
+            <div class="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground">Reply to Priya, say I signed, and attach the contract</div>
+            <div class="max-w-[90%] rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 text-muted-foreground">Using your memory: <span class="text-foreground">Priya is your lawyer</span>. Opening the thread in Gmail…</div>
+            <div class="rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-xs text-muted-foreground"><span class="font-mono text-foreground">attach</span> Contract-signed.pdf from My files</div>
+            <div class="rounded-2xl border border-primary/40 bg-primary/5 p-3.5">
+              <p class="font-medium">Send this reply to Priya?</p>
+              <div class="mt-2.5 flex gap-2"><span class="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">Allow once</span><span class="rounded-lg border border-border px-3 py-1 text-xs font-medium">Deny</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal class="border-y border-border/70 bg-muted/30">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <p class="text-xs font-semibold uppercase tracking-widest text-primary">Why Sqiril Copilot</p>
+      <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">A chatbot tells you the steps. This <span class="font-serif font-normal italic text-gradient">does them.</span></h2>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {pillars.map((p) => (
+          <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <span class="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><Icon name={p.icon} class="size-5" /></span>
+            <h3 class="mt-4 font-semibold tracking-tight">{p.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Things to ask</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Say it the way you would to a person.</h2>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {asks.map((a) => (
+        <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={a.icon} class="size-[18px]" /></span><h3 class="font-semibold tracking-tight">{a.title}</h3></div>
+          <ul class="mt-4 space-y-2.5">{a.items.map((i) => <li class="rounded-xl bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground">“{i}”</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section data-reveal class="border-t border-border/70 bg-muted/30">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <p class="text-xs font-semibold uppercase tracking-widest text-primary">How it runs</p>
+      <h2 class="mt-2 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Three parts, all on your computer.</h2>
+      <p class="mt-4 max-w-2xl text-muted-foreground">It uses the coding agent you already have (Claude Code, Codex, Antigravity or OpenCode) and that app's own sign-in, so there is no API key to manage and no new subscription.</p>
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {parts.map((p, i) => (
+          <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <span class="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm font-semibold text-primary-foreground">{i + 1}</span>
+            <h3 class="mt-4 font-semibold tracking-tight">{p.t}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{p.d}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition hover:opacity-90">Install <Icon name="arrow" class="size-4" /></a>
+        <a href={u('getting-started/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium transition hover:bg-muted">Read the guide</a>
+      </div>
+    </div>
+  </section>
+</Site>

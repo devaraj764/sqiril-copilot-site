@@ -1,0 +1,96 @@
+/* The docs (Starlight) in the Sqiril app's own look: its neutral greys, orange primary, Geist type and rounded corners
+   (src/renderer/src/index.css). Starlight's dark scale runs from --sl-color-white (text) to --sl-color-black (page). */
+:root {
+  --sl-font: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --sq-pink: oklch(0.8 0.16 75);
+  --sq-radius: 0.875rem;
+
+  --sl-color-white: oklch(0.985 0 0);
+  --sl-color-gray-1: oklch(0.93 0 0);
+  --sl-color-gray-2: oklch(0.83 0 0);
+  --sl-color-gray-3: oklch(0.708 0 0);
+  --sl-color-gray-4: oklch(0.5 0 0);
+  --sl-color-gray-5: oklch(0.3 0 0);
+  --sl-color-gray-6: oklch(0.2 0 0);
+  --sl-color-black: oklch(0.145 0 0);
+  --sl-color-accent-low: oklch(0.3 0.08 45);
+  --sl-color-accent: oklch(0.7 0.19 45);
+  --sl-color-accent-high: oklch(0.84 0.1 55);
+  --sl-color-bg-nav: oklch(0.145 0 0 / 0.75);
+  --sl-color-bg-sidebar: oklch(0.145 0 0);
+  --sl-color-hairline: oklch(1 0 0 / 8%);
+  --sl-color-hairline-light: oklch(1 0 0 / 12%);
+  --sl-color-bg-inline-code: oklch(1 0 0 / 7%);
+}
+:root[data-theme='light'] {
+  --sq-pink: oklch(0.72 0.17 70);
+  --sl-color-white: oklch(0.145 0 0);
+  --sl-color-gray-1: oklch(0.205 0 0);
+  --sl-color-gray-2: oklch(0.32 0 0);
+  --sl-color-gray-3: oklch(0.45 0 0);
+  --sl-color-gray-4: oklch(0.556 0 0);
+  --sl-color-gray-5: oklch(0.85 0 0);
+  --sl-color-gray-6: oklch(0.955 0 0);
+  --sl-color-gray-7: oklch(0.975 0 0);
+  --sl-color-black: oklch(1 0 0);
+  --sl-color-accent-low: oklch(0.95 0.04 55);
+  --sl-color-accent: oklch(0.6 0.2 42);
+  --sl-color-accent-high: oklch(0.45 0.15 42);
+  --sl-color-bg-nav: oklch(1 0 0 / 0.75);
+  --sl-color-bg-sidebar: oklch(0.985 0 0);
+  --sl-color-hairline: oklch(0.922 0 0);
+  --sl-color-hairline-light: oklch(0.9 0 0);
+  --sl-color-bg-inline-code: oklch(0.955 0.006 60);
+}
+
+/* Header: frosted, like the landing page. */
+header.header { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.site-title { font-weight: 600; letter-spacing: -0.02em; font-size: 1.05rem; color: var(--sl-color-white); gap: 0.6rem; }
+.site-title img { height: 1.9rem; border-radius: 0.55rem; box-shadow: 0 4px 14px oklch(0.66 0.2 42 / 0.35); }
+site-search button[data-open-modal] { border-radius: 0.7rem; background: var(--sl-color-gray-6); border-color: var(--sl-color-hairline-light); }
+
+/* Sidebar: rounded pills, the current page in the primary color. */
+.sidebar-content a { border-radius: 0.55rem; transition: background-color 0.15s, color 0.15s; }
+.sidebar-content a:not([aria-current='page']):hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); }
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-weight: 600; }
+.sidebar-content summary .group-label .large { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sl-color-gray-3); font-weight: 600; }
+
+/* Page title: big and tight, with the brand gradient underline. */
+.content-panel h1#_top { font-weight: 650; letter-spacing: -0.035em; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; }
+.content-panel:has(h1#_top)::after { content: ''; display: block; width: 3.5rem; height: 3px; margin-top: 1.25rem; border-radius: 3px; background: linear-gradient(90deg, var(--sl-color-accent), var(--sq-pink)); max-width: var(--sl-content-width); }
+
+/* Text */
+.sl-markdown-content { line-height: 1.75; }
+.sl-markdown-content :is(h2, h3, h4) { letter-spacing: -0.02em; font-weight: 620; color: var(--sl-color-white); }
+.sl-markdown-content h2 { margin-top: 2.75rem; padding-top: 0.5rem; font-size: 1.6rem; }
+.sl-markdown-content a:not(:where(.not-content *)) { color: var(--sl-color-text-accent); text-decoration-color: color-mix(in oklch, var(--sl-color-accent) 35%, transparent); text-underline-offset: 3px; }
+.sl-markdown-content a:not(:where(.not-content *)):hover { text-decoration-color: currentColor; }
+.sl-markdown-content :not(pre) > code { border-radius: 0.4rem; padding: 0.12em 0.4em; font-size: 0.86em; border: 1px solid var(--sl-color-hairline); }
+.sl-markdown-content strong { color: var(--sl-color-white); font-weight: 600; }
+
+/* Tables: a rounded card with a tinted header. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: table; width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden;
+  border: 1px solid var(--sl-color-hairline-light); border-radius: var(--sq-radius); font-size: 0.92rem;
+}
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { border: 0; border-bottom: 1px solid var(--sl-color-hairline); padding: 0.7rem 1rem; vertical-align: top; }
+.sl-markdown-content tr:last-child td { border-bottom: 0; }
+.sl-markdown-content th:not(:where(.not-content *)) { background: var(--sl-color-gray-6); color: var(--sl-color-white); font-weight: 600; text-align: start; }
+.sl-markdown-content thead:has(th:empty) { display: none; }
+
+/* Asides: soft cards. */
+.starlight-aside { border-radius: var(--sq-radius); border: 1px solid color-mix(in oklch, var(--sl-color-asides-border) 40%, transparent); border-inline-start-width: 4px; }
+
+/* Previous / next */
+.pagination-links a { border-radius: var(--sq-radius); box-shadow: none; transition: border-color 0.15s, transform 0.15s; }
+.pagination-links a:hover { border-color: var(--sl-color-accent); transform: translateY(-1px); }
+
+/* Right-hand contents */
+starlight-toc a[aria-current='true'] { color: var(--sl-color-accent-high); font-weight: 500; }
+
+/* Code blocks (Expressive Code): app fonts and corners. */
+.sl-markdown-content .expressive-code { --ec-codeFontFml: var(--sl-font-mono); --ec-uiFontFml: var(--sl-font); --ec-brdRad: 0.75rem; --ec-codeFontSize: 0.84rem; }
+.expressive-code .frame { box-shadow: none !important; }
+.sl-markdown-content .sl-anchor-link { margin-inline-start: 0.4rem; }

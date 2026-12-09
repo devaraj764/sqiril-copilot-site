@@ -1,0 +1,18 @@
+---
+// The docs header's right side: links back to the landing and install pages, then Starlight's own icons (GitHub).
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<a class="sq-link" href={base}>Home</a>
+<a class="sq-link sq-download" href={`${base}install/`}>
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+  Install
+</a>
+<Default />
+
+<style>
+  .sq-link { color: var(--sl-color-gray-2); font-size: var(--sl-text-sm); text-decoration: none; white-space: nowrap; }
+  .sq-link:hover { color: var(--sl-color-white); }
+  .sq-download { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 0.6rem; background: var(--sl-color-white); color: var(--sl-color-black); font-weight: 500; }
+  .sq-download:hover { color: var(--sl-color-black); opacity: 0.9; }
+</style>

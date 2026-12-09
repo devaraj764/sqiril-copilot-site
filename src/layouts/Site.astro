@@ -1,0 +1,146 @@
+---
+// The frame of the landing and install pages: header, footer, and the light/dark setting, which is shared with the docs
+// (Starlight keeps it in localStorage "starlight-theme": "light", "dark", or empty for the system's).
+import '../styles/app.css';
+import Icon from '../components/Icon.astro';
+import { VERSION } from '../data/site.mjs';
+
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const path = Astro.url.pathname;
+const nav = [
+  { label: 'Features', href: u('features/') },
+  { label: 'Docs', href: u('getting-started/') },
+  { label: 'Install', href: u('install/') },
+];
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        const t = localStorage.getItem('starlight-theme');
+        document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh selection:bg-primary/25">
+    <div class="sticky top-3 z-50 mx-auto max-w-5xl px-4">
+      <header class="rounded-2xl border border-border/80 bg-card/80 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.12)] backdrop-blur-2xl dark:shadow-[0_12px_40px_-10px_rgba(0,0,0,0.6)]">
+        <div class="flex h-14 items-center gap-4 px-4">
+          <a href={u()} class="group flex items-center gap-2.5 font-semibold tracking-tight">
+            <img src={u('favicon.svg')} alt="" class="size-7 rounded-lg shadow-sm shadow-primary/30 transition-transform duration-200 group-hover:scale-105" />
+            <span class="text-[15px]">Sqiril Copilot</span>
+            <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary ring-1 ring-inset ring-primary/25">Beta</span>
+          </a>
+          <nav class="hidden items-center gap-0.5 text-sm md:flex">
+            {nav.map((n) => {
+              const active = path.startsWith(n.href);
+              return (
+                <a href={n.href} class:list={['rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-150', active ? 'bg-foreground text-background shadow-xs' : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground']}>{n.label}</a>
+              );
+            })}
+          </nav>
+          <div class="ml-auto flex items-center gap-1.5">
+            <button type="button" data-theme-toggle class="grid size-8 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Switch between light and dark">
+              <Icon name="sun" class="size-[17px] dark:hidden" />
+              <Icon name="moon" class="hidden size-[17px] dark:block" />
+            </button>
+            <a href={u('install/')} class="ml-1 hidden items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-[13px] font-medium text-primary-foreground shadow-sm shadow-primary/30 ring-1 ring-inset ring-white/20 transition hover:brightness-110 active:scale-[0.98] sm:inline-flex">
+              <Icon name="download" class="size-3.5" /> Install
+            </a>
+            <button type="button" data-menu class="grid size-8 place-items-center rounded-xl text-muted-foreground hover:bg-muted md:hidden" aria-label="Menu" aria-expanded="false"><Icon name="menu" class="size-5" /></button>
+          </div>
+        </div>
+        <nav data-menu-panel class="hidden border-t border-border/60 px-3 py-2.5 md:hidden">
+          <div class="grid gap-1">
+            {nav.map((n) => (
+              <a href={n.href} class:list={['rounded-xl px-3 py-2 text-sm font-medium transition-colors', path.startsWith(n.href) ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground']}>{n.label}</a>
+            ))}
+          </div>
+        </nav>
+      </header>
+    </div>
+
+    <main><slot /></main>
+
+    <footer class="relative overflow-hidden border-t border-border/60 bg-muted/20">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"></div>
+      <div class="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="lg:col-span-2">
+          <a href={u()} class="inline-flex items-center gap-2.5 font-semibold tracking-tight"><img src={u('favicon.svg')} alt="" class="size-7 rounded-lg shadow-sm shadow-primary/25" /> Sqiril Copilot</a>
+          <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">An AI copilot for the Chrome you already use. It does the work, remembers what matters, and asks before anything risky.</p>
+          <div class="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+            <span class="size-1.5 rounded-full bg-emerald-500"></span>
+            v{VERSION} · local-first
+          </div>
+        </div>
+        {[
+          { h: 'Start', l: [['Features', 'features/'], ['Install', 'install/'], ['Getting started', 'getting-started/']] },
+          { h: 'Guides', l: [['Using the Copilot', 'user/copilot/'], ['The Brain', 'user/brain/'], ['Hybrid Brain', 'user/hybrid-brain/']] },
+          { h: 'More', l: [['Connectors', 'user/connectors/'], ['Privacy and safety', 'user/privacy/'], ['Troubleshooting', 'user/troubleshooting/']] },
+        ].map((c) => (
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-foreground/80">{c.h}</h3>
+            <ul class="mt-3.5 space-y-2.5 text-sm text-muted-foreground">
+              {c.l.map(([t, h]) => <li><a href={u(h)} class="transition-colors hover:text-foreground">{t}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        localStorage.setItem('starlight-theme', next);
+      });
+      const menuBtn = document.querySelector('[data-menu]');
+      const menuPanel = document.querySelector('[data-menu-panel]');
+      menuBtn?.addEventListener('click', () => {
+        const open = menuPanel?.classList.toggle('hidden') === false;
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      // Point every "download for your system" button at this visitor's system.
+      const ua = navigator.userAgent;
+      const os = /Mac|iPhone|iPad/.test(ua) ? 'mac' : /Win/.test(ua) ? 'windows' : /Linux|X11|CrOS/.test(ua) ? 'linux' : null;
+      if (os) {
+        root.dataset.os = os;
+        document.querySelectorAll<HTMLElement>('[data-for-os]').forEach((el) => { el.hidden = el.dataset.forOs !== os; });
+        document.querySelectorAll<HTMLElement>('[data-os-card]').forEach((el) => { if (el.dataset.osCard === os) el.dataset.current = ''; });
+      }
+      // Subtle scroll-triggered section reveal.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              (e.target as HTMLElement).dataset.reveal = 'shown';
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        els.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.92) {
+            el.dataset.reveal = 'shown';
+          } else {
+            el.dataset.reveal = 'hidden';
+            io.observe(el);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

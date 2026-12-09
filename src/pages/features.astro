@@ -1,0 +1,113 @@
+---
+// Every feature, explained. The home page stays short and links here. Each item says what it does, then how to use it.
+// The facts come from the user guide (content/docs/user); keep them in step when behaviour changes.
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+
+type Item = { t: string; d: string; use?: string; more?: string };
+type Group = { id: string; icon: string; title: string; lead: string; items: Item[] };
+
+const groups: Group[] = [
+  {
+    id: 'copilot', icon: 'sparkles', title: 'The Copilot', lead: 'A chat in Chrome\'s side panel that works on websites for you, in your own browser.',
+    items: [
+      { t: 'Your real Chrome', d: 'There is no separate browser. The Copilot drives the Chrome you already use, so Google and every other sign-in already works. Chrome refuses Google sign-in inside embedded browsers, which is why this is built on an extension.' },
+      { t: 'Ask in plain words', d: 'Open the side panel and type what you want. Every action appears in the chat as it happens, and you can type a correction or press Stop at any time.', use: '"Find the cheapest direct flight to Lisbon on the 14th."' },
+      { t: 'Only the tabs you allow', d: 'The extension acts only on tabs it opened or tabs you pressed Allow on. Your other tabs stay invisible to it.' },
+      { t: 'Asks before anything that matters', d: 'Running terminal commands, attaching files, buying, sending and deleting stop at a card that says what will happen. Nothing goes out until you approve.' },
+      { t: 'Attaches your files', d: 'Keep files such as your résumé in My files, each with a note. The Copilot sees names and notes only, never contents, and attaches one only after you approve.' },
+      { t: 'Reminders and watchers', d: 'Ask it to remind you about something regularly, or to watch a page and tell you when a price drops or the page changes. Reminders never start a task by themselves; you start them with one click.' },
+      { t: 'Uses the coding agent you have', d: 'Claude Code, Codex, Antigravity or OpenCode, signed in on your computer. Sqiril uses that app\'s own sign-in or subscription and never asks for an API key.' },
+    ],
+  },
+  {
+    id: 'brain', icon: 'layers', title: 'The Brain', lead: 'What it remembers about you and your world, and when it uses it.',
+    items: [
+      { t: 'A memory graph', d: 'People, organizations, places, projects and products become entities, joined by relations written as plain sentences ("Ravi is your accountant"). Everything is visible, editable and deletable in the control panel.' },
+      { t: 'Remembers what you tell it', d: 'Say "remember that I prefer short bullet points", or pin a fact so it is always kept in mind. It also learns from finished tasks and shows you what it learned so you can correct it.' },
+      { t: 'A searchable archive', d: 'Earlier tasks, saved pages, documents and data are kept and searchable, with keyword search built in.' },
+      { t: 'Used only when needed', d: 'A task like "open YouTube" gets no memory lookup at all. Memory comes in when you point at your own past or preferences, or name something it has notes on. When it is used, the chat says so.' },
+      { t: 'Everything stays local', d: 'The Brain is one SQLite database in your home folder. Nothing is uploaded to build it.' },
+    ],
+  },
+  {
+    id: 'hybrid', icon: 'search', title: 'Hybrid Brain', lead: 'Optional search by meaning, run entirely on your computer.',
+    items: [
+      { t: 'Finds it however it was worded', d: 'Keyword search misses paraphrases: "cheap places to eat" does not find a note that says "budget restaurants". Hybrid Brain matches by meaning and merges that with keywords, so both work.' },
+      { t: 'Long pages, matched by passage', d: 'Pages are cut along their headings and paragraphs. A page is scored by its best passage, and the result shows the passage that matched, not the top of the page. In our test set, deep-in-the-page questions went from 67% to 100% found first.' },
+      { t: 'Memory graph by meaning too', d: 'Relation sentences are embedded as well, so "who handles my taxes" finds "Ravi is your accountant" and the notes linked to Ravi.' },
+      { t: 'Quiet when there is no answer', d: 'Loosely related results are dropped. On questions the archive cannot answer, results fell from 1.3 per question to 0.3.' },
+      { t: 'Pick a model', d: 'BGE small (34 MB, English, the default), BGE base (110 MB, English) or E5 multilingual (120 MB, about 100 languages). Each card in Settings says what it is good for and what it needs.' },
+      { t: 'Light on memory', d: 'The model unloads after idle time (you choose 1 to 60 minutes) or stays loaded if you pick Always loaded. No graphics card, no separate database, and searching works offline.' },
+    ],
+  },
+  {
+    id: 'knowledge', icon: 'globe', title: 'Sites, flows and connectors', lead: 'How it gets faster and steadier on the sites you use.',
+    items: [
+      { t: 'Site packs', d: 'What Sqiril knows about one website: a guide, tips learned from tasks that worked, flows and URL shortcuts. Read, edit or switch off any of it.' },
+      { t: 'Flows you can resume', d: 'A flow is a list of steps for a task on a site. If a run is interrupted, a Resume card picks it up, even after a restart. Flow health flags flows that have started failing.' },
+      { t: 'Show me', d: 'When it cannot work something out, it asks you to do it once, records your real clicks and keys, and plays them back later.' },
+      { t: 'Connectors', d: 'Use a service through its API instead of its website. The Copilot walks you through getting a key; the key is stored on your computer and the model never sees it.' },
+      { t: 'Web testing over MCP', d: 'Coding agents can connect over MCP and write UI tests that replay inside Sqiril without an AI, naming targets the way a person would.' },
+    ],
+  },
+];
+---
+<Site title="Features: Sqiril Copilot" description="Every Sqiril Copilot feature explained: the Copilot in your own Chrome, the Brain, Hybrid Brain search by meaning, site packs, flows and connectors.">
+  <section class="relative overflow-hidden border-b border-border/60">
+    <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+    <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-pink/12 to-transparent blur-[120px]"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-14 pt-16 sm:pt-20">
+      <p class="text-sm font-medium text-primary">Features</p>
+      <h1 class="mt-2 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Everything Sqiril <span class="font-serif font-normal italic text-gradient">can do</span></h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Four parts: the Copilot that works in your own Chrome, the Brain that remembers, Hybrid Brain that searches by meaning, and the site knowledge that makes it steadier. Each feature says what it does and how to use it.</p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[220px_1fr]">
+    <nav class="hidden lg:block" aria-label="On this page">
+      <ul class="sticky top-24 space-y-1 text-sm">
+        {groups.map((g) => <li><a href={`#${g.id}`} class="flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"><Icon name={g.icon} class="size-4 text-primary/80" />{g.title.split(':')[0]}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="space-y-20">
+      {groups.map((g) => (
+        <section id={g.id} data-reveal class="scroll-mt-24">
+          <div class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-xs"><Icon name={g.icon} class="size-5" /></span>
+            <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{g.title}</h2>
+          </div>
+          <p class="mt-3 text-muted-foreground">{g.lead}</p>
+          <div class="mt-8 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+            {g.items.map((it) => (
+              <div class="grid gap-2 p-5 transition-colors hover:bg-muted/20 sm:grid-cols-[210px_1fr] sm:gap-8 sm:p-6">
+                <h3 class="font-semibold tracking-tight">{it.t}</h3>
+                <div>
+                  <p class="leading-relaxed text-muted-foreground">{it.d}</p>
+                  {it.use && <p class="mt-3 inline-flex flex-wrap items-baseline gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-3 py-1.5 text-xs"><span class="font-semibold text-primary">Try</span> <span class="text-muted-foreground">{it.use}</span></p>}
+                  {it.more && <a href={u(it.more)} class="mt-3 ml-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline underline-offset-4">How it works <Icon name="arrow" class="size-3" /></a>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section data-reveal class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_0%_0%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent)]"></div>
+        <div class="relative">
+          <h2 class="text-xl font-semibold tracking-tight">Ready to try it?</h2>
+          <p class="mt-2 text-muted-foreground">Install Sqiril Copilot, or read the step-by-step guides.</p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href={u('install/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
+            <a href={u('user/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/80 px-4 text-sm font-medium transition hover:bg-muted">User guide</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</Site>
