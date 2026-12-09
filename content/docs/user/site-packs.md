@@ -1,7 +1,7 @@
 ---
 title: Site packs and flows
 parent: User guide
-nav_order: 5
+nav_order: 4
 ---
 
 # Site packs and flows

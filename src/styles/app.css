@@ -28,8 +28,9 @@
   --card: oklch(1 0 0);
   --muted: oklch(0.955 0.006 85);
   --muted-foreground: oklch(0.47 0.01 60);
-  --primary: oklch(0.62 0.2 42);
-  --primary-foreground: oklch(0.18 0.02 40);
+  --primary: #fc6a2d;
+  --primary-ink: oklch(0.55 0.19 38);
+  --primary-foreground: oklch(1 0 0);
   --pink: oklch(0.76 0.16 75);
   --border: oklch(0.91 0.006 85);
   --radius: 1rem;
@@ -41,7 +42,8 @@
   --card: oklch(0.155 0.01 60);
   --muted: oklch(0.2 0.012 60);
   --muted-foreground: oklch(0.68 0.01 60);
-  --primary: oklch(0.7 0.19 45);
+  --primary: #fc6a2d;
+  --primary-ink: #fc6a2d;
   --pink: oklch(0.82 0.15 78);
   --border: oklch(1 0 0 / 9%);
   color-scheme: dark;
@@ -106,3 +108,27 @@
   .cursor-move, .shimmer, .float, .scene-progress { animation: none; }
   [data-reveal="hidden"] { opacity: 1; transform: none; }
 }
+
+/* Hero showcase: the panel eases in, the chat lines arrive one after another, and the active tab fills while it plays on its own. */
+@keyframes show-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes line-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes tab-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.show-panel:not([hidden]) { animation: show-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.show-panel:not([hidden]) .show-lines > * { animation: line-in .5s cubic-bezier(.2,.8,.2,1) both; }
+.show-panel:not([hidden]) .show-lines > :nth-child(1) { animation-delay: .15s; }
+.show-panel:not([hidden]) .show-lines > :nth-child(2) { animation-delay: .6s; }
+.show-panel:not([hidden]) .show-lines > :nth-child(3) { animation-delay: 1.05s; }
+.show-panel:not([hidden]) .show-lines > :nth-child(4) { animation-delay: 1.5s; }
+[data-showcase][data-playing] .tab-bar { animation: tab-fill 7s linear both; }
+[data-showcase]:not([data-playing]) .tab-bar { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .show-panel:not([hidden]), .show-panel:not([hidden]) .show-lines > *, [data-showcase] .tab-bar { animation: none !important; }
+}
+
+/* Orange text on the page is a deeper shade in light mode so it stays readable; fills use the logo's exact orange. */
+.text-primary { color: var(--primary-ink); }
+
+/* How it compares: the Copilot's steps appear one by one when the section comes into view. */
+[data-reveal="hidden"] .cmp-step { opacity: 0; }
+[data-reveal="shown"] .cmp-step { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@media (prefers-reduced-motion: reduce) { [data-reveal="shown"] .cmp-step { animation: none; } }

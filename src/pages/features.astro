@@ -24,6 +24,38 @@ const groups: Group[] = [
     ],
   },
   {
+    id: 'work', icon: 'zap', title: 'What it can do on a site', lead: 'The actions the Copilot has, so you know what to ask for and what to expect.',
+    items: [
+      { t: 'Browse and read', d: 'It opens pages in new or existing tabs, switches between tabs, goes back, scrolls, waits for a page to settle, reads the page as text and takes screenshots when it needs to see the layout.', use: '"Compare the three cheapest plans on these pricing pages."' },
+      { t: 'Click, type, select', d: 'It clicks, types, presses keys, picks dropdown options and sets checkboxes, radios and switches. It can fill a whole form in one go and stops before pressing Send or Submit unless you asked for it.', use: '"Fill in the contact form with my details but do not send it."' },
+      { t: 'Email, docs and dashboards', d: 'Because it uses the Chrome you are signed in to, it works in Gmail, Docs, Notion, Jira, your bank or any internal tool. Anything it would send, share or delete waits for your approval.', use: '"Reply to Priya, say I signed, and attach the contract."' },
+      { t: 'Spreadsheets and canvas apps', d: 'Google Sheets and some editors draw on a canvas that a script cannot read. The Copilot reads sheets as cells with A1 addresses, and uses real mouse and keyboard input where an app ignores script events.' },
+      { t: 'Upload files', d: 'It attaches one of your saved files to a page\'s file input, such as a résumé on a job form or an attachment in Gmail, after you approve.' },
+      { t: 'Copy, save, remember', d: 'It can copy the selected text, and save a page, a document or a table of data into your Brain so you can find it later.' },
+      { t: 'Run a terminal command', d: 'In the General agent only, it can run one shell command on your computer. Every command is shown to you first and runs only when you approve it. A command times out after 60 seconds unless it needs longer.' },
+      { t: 'Use a service\'s API', d: 'If a service is connected, the Copilot calls its API instead of clicking through the site. That is faster and also works with no one watching. Writes and deletes always ask you first.' },
+      { t: 'Ask you when it needs you', d: 'It asks a short question with a few options when something is ambiguous. At a sign-in page, a CAPTCHA, a code or a paywall it stops, brings the tab to the front and asks you to do that part, then carries on.' },
+    ],
+  },
+  {
+    id: 'modes', icon: 'users', title: 'Four modes', lead: 'The same tools with a different focus. Pick one at the top of the chat, or type a command.',
+    items: [
+      { t: 'General', d: 'Everyday browsing and questions. It is the only mode that can run terminal commands, and each command asks first.' },
+      { t: 'Research (/research)', d: 'Investigates a question across several independent sources, opens the real pages, compares them and notes where they disagree. It is read-only: no commands, uploads, form filling or reminders.' },
+      { t: 'Work (/work)', d: 'For email, docs, sheets, tickets, dashboards and calendars. It checks names, dates and amounts before typing them and never guesses a recipient. No terminal commands.' },
+      { t: 'Teach (/teach, /record)', d: 'You show it a task once, or it explores a site read-only, and it saves what it learned as a guide and flows. No commands, uploads or reminders.' },
+    ],
+  },
+  {
+    id: 'repeat', icon: 'calendar', title: 'Do it again and again', lead: 'Things it keeps doing for you, and what it will not do alone.',
+    items: [
+      { t: 'Recurring reminders', d: 'Ask for something to be done every day or every week. Sqiril reminds you when it is due and you start it with one click. It never starts a task by itself.', use: '"Every Monday, check my invoices page for new ones."' },
+      { t: 'Page watchers', d: 'Ask it to tell you when a price drops below a number or when a page changes. Each watcher is checked in the background, with no AI, while Chrome is open and connected, and you get a Chrome notification when it triggers.', use: '"Tell me when this flight drops below 400."' },
+      { t: 'Saved flows', d: 'A task that worked and is worth repeating becomes a flow on that site. Later runs follow the flow instead of working it out again, and a flow that starts failing is flagged and repaired.' },
+      { t: 'My files', d: 'Keep your résumé, ID photo or cover letter with a note on each. The Copilot sees names and notes, never contents, and attaches one only after you approve.' },
+    ],
+  },
+  {
     id: 'brain', icon: 'layers', title: 'The Brain', lead: 'What it remembers about you and your world, and when it uses it.',
     items: [
       { t: 'A memory graph', d: 'People, organizations, places, projects and products become entities, joined by relations written as plain sentences ("Ravi is your accountant"). Everything is visible, editable and deletable in the control panel.' },
@@ -51,7 +83,35 @@ const groups: Group[] = [
       { t: 'Flows you can resume', d: 'A flow is a list of steps for a task on a site. If a run is interrupted, a Resume card picks it up, even after a restart. Flow health flags flows that have started failing.' },
       { t: 'Show me', d: 'When it cannot work something out, it asks you to do it once, records your real clicks and keys, and plays them back later.' },
       { t: 'Connectors', d: 'Use a service through its API instead of its website. The Copilot walks you through getting a key; the key is stored on your computer and the model never sees it.' },
-      { t: 'Web testing over MCP', d: 'Coding agents can connect over MCP and write UI tests that replay inside Sqiril without an AI, naming targets the way a person would.' },
+    ],
+  },
+  {
+    id: 'testing', icon: 'bug', title: 'Web testing', lead: 'For developers: your coding agent writes UI tests in plain sentences, and Sqiril replays them with no AI.',
+    items: [
+      { t: 'Tests as markdown', d: 'A test is a numbered list of fixed sentences, such as Click button "Pay" and Expect the text "Thank you". A strict parser reads it, so a line it does not understand is an error that names the line.' },
+      { t: 'Checks that matter', d: 'Text, URL, visibility, cookies, storage, requests made, console errors, failed requests, accessibility errors, and a visual comparison with a saved screenshot.' },
+      { t: 'Phone, tablet, desktop', d: 'A test can run at a phone, tablet or desktop size, or an exact size, with touch and a mobile layout where it applies.' },
+      { t: 'Fake a failing network', d: 'Make a request return an error, fail or take seconds, then check the page copes.' },
+      { t: 'Reports and CI', d: 'sqiril-copilot test runs in your Chrome, writes an HTML report and JUnit XML, and exits with 1 when a test fails.', more: 'web-testing/' },
+    ],
+  },
+  {
+    id: 'agents', icon: 'terminal', title: 'Connect your coding agent', lead: 'Sqiril is also an MCP server, so tools you already use can drive your browser.',
+    items: [
+      { t: 'Claude Code, Codex, Antigravity, OpenCode', d: 'The control panel shows a ready-to-copy command for each, with a token. Any other MCP-capable agent can connect with a URL and the same token.', more: 'developer/agents/' },
+      { t: 'A skill that teaches the agent', d: 'Sqiril installs a skill so the agent knows when to use the browser tools and how to write tests in the project\'s .sqiril folder.' },
+      { t: 'Locked to this computer', d: 'The tool server listens on your computer only and needs the token. Which tools each Copilot mode can use is enforced there, not just suggested to the AI.' },
+    ],
+  },
+  {
+    id: 'control', icon: 'shield', title: 'Control, privacy and upkeep', lead: 'What you can see, limit and take with you.',
+    items: [
+      { t: 'Approvals you can remember', d: 'Commands, purchases, sends and deletes stop at a card. You can allow once or remember a rule for safe commands. Some commands always ask.' },
+      { t: 'Activity log', d: 'A running list of what the Copilot did in the browser: pages opened, clicks, typing, commands and saves.' },
+      { t: 'Usage and cost', d: 'Tokens and cost per day, kept on your computer, so a subscription or an API plan holds no surprises.' },
+      { t: 'Export and import', d: 'Move your Brain, with saved pages, notes and the memory graph, to another computer as one file.' },
+      { t: 'Problem reports', d: 'If the core crashes, it keeps a short, cleaned report on your computer that you can read and choose to share. Nothing is sent by itself.' },
+      { t: 'Update notice', d: 'It tells you when a newer version is on npm. It never replaces itself: you run the command.' },
     ],
   },
 ];
@@ -63,7 +123,7 @@ const groups: Group[] = [
     <div class="mx-auto max-w-6xl px-5 pb-14 pt-16 sm:pt-20">
       <p class="text-sm font-medium text-primary">Features</p>
       <h1 class="mt-2 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Everything Sqiril <span class="font-serif font-normal italic text-gradient">can do</span></h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Four parts: the Copilot that works in your own Chrome, the Brain that remembers, Hybrid Brain that searches by meaning, and the site knowledge that makes it steadier. Each feature says what it does and how to use it.</p>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">The parts: the Copilot that works in your own Chrome, the Brain that remembers, Hybrid Brain that searches by meaning, and the site knowledge that makes it steadier. Each feature says what it does and how to use it.</p>
     </div>
   </section>
 

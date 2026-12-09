@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 parent: User guide
-nav_order: 7
+nav_order: 12
 ---
 
 # Troubleshooting
@@ -37,3 +37,24 @@ Hybrid Brain is optional. Install it in **Settings › Hybrid Brain**. After tur
 ## Hybrid Brain's first search is slow
 
 The model unloads after idle time. Choose a longer time or **Always loaded** in the memory setting.
+
+## Linux, macOS and Windows
+
+Sqiril Copilot is a Node program and a Chrome extension, so it runs wherever Node 24 and Chrome do. The tests themselves are the same everywhere: they run in Chrome, and the markdown format has no paths, shells or operating-system details.
+
+{: .warning }
+Only the Linux and Chrome combination is described here from the code. Other systems are expected to work but have not been checked for this guide.
+
+### What differs
+
+| Area | Where |
+|---|---|
+| Data folder (token, database, extension copy) | `~/.sqiril-copilot` (the home folder of your user, on every system) |
+| Extension folder to load in Chrome | `~/.sqiril-copilot/extension` (`sqiril-copilot extension` prints it) |
+| Failure screenshots and `Screenshot` steps | `~/Pictures/Sqiril Copilot` |
+| Opening the control panel | `xdg-open` on Linux, `open` on macOS, `start` on Windows |
+
+### Known gaps
+
+- **File pickers and native dialogs** are not driven by test sentences.
+- **Chrome has to be open and connected** whenever a test runs. See [Running in CI]({% link developer/ci.md %}).

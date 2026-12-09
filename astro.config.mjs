@@ -33,7 +33,7 @@ export default defineConfig({
     starlight({
       title: 'Sqiril Copilot',
       description: 'An AI copilot for the Chrome you already use: it does real work on websites while you watch, remembers what matters, and asks before anything risky.',
-      logo: { src: './src/assets/logo.svg' },
+      logo: { light: './src/assets/lockup-light.svg', dark: './src/assets/lockup-dark.svg', replacesTitle: true },
       favicon: '/favicon.svg',
       customCss: ['@fontsource-variable/geist', '@fontsource-variable/geist-mono', './src/styles/theme.css'],
       components: { SocialIcons: './src/components/DocsHeaderLinks.astro' },

@@ -7,25 +7,150 @@ import { VERSION } from '../data/site.mjs';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 
+
+type Line =
+  | { k: 'user'; t: string }
+  | { k: 'bot'; t: string }
+  | { k: 'step'; a: string; t: string }
+  | { k: 'card'; t: string; b: string[] }
+  | { k: 'rec'; t: string }
+  | { k: 'rows'; rows: { a: string; b?: string; tag?: string }[] }
+  | { k: 'code'; t: string };
+type Tab = { id: string; icon: string; tab: string; hint: string; title: string; text: string; bullets: string[]; link: [string, string]; lines: Line[] };
+
+const showcase: Tab[] = [
+  { id: 'ask', icon: 'message', tab: 'Ask', hint: 'Plain words, real sites', title: 'Say what you want. It does it in your Chrome.',
+    text: 'It opens the pages, reads them, clicks, types and fills forms in the tabs you are signed in to: Gmail, Docs, Sheets, dashboards, your bank, internal tools.',
+    bullets: ['Works with your own sign-ins. No new browser.', 'Every step shows in the chat as it happens, and you can type a correction or press Stop.', 'It stops at a card before it sends, buys or deletes.'],
+    link: ['Safety and approvals', 'user/safety/'],
+    lines: [{ k: 'user', t: 'Reply to Priya, say I signed, and attach the contract' }, { k: 'bot', t: 'Using your memory: <b>Priya is your lawyer</b>. Opening the thread in Gmail…' }, { k: 'step', a: 'attach', t: 'Contract-signed.pdf from My files' }, { k: 'card', t: 'Send this reply to Priya?', b: ['Allow once', 'Deny'] }] },
+  { id: 'show', icon: 'play', tab: 'Show me', hint: 'Teach it once', title: 'Not sure how? Show it once. It repeats it.',
+    text: 'When it cannot work a page out, or the page is drawn on a canvas, it asks you to do the task once. Sqiril watches your real clicks, keys and scrolls and turns them into steps.',
+    bullets: ['Record from the chat with /record, or let it ask you.', 'The recording is saved and can be replayed later, with the values changed.', 'You can read and edit the steps afterwards.'],
+    link: ['Record a flow', 'user/record-a-flow/'],
+    lines: [{ k: 'bot', t: 'I cannot find the export. <b>Show me</b> how you do it, and I will learn it.' }, { k: 'rec', t: 'Recording… do the task now' }, { k: 'rows', rows: [{ a: 'Click link “Reports”' }, { a: 'Click button “Export”' }, { a: 'Click option “CSV”' }] }, { k: 'bot', t: 'Saved as a flow for this site. Next time I will do it myself.' }] },
+  { id: 'flows', icon: 'layers', tab: 'Flows', hint: 'Faster the second time', title: 'What worked once becomes a flow.',
+    text: 'A flow is a list of steps for a task on one site. Later runs follow it instead of working it out again. If a run is interrupted, a Resume card picks it up, even after a restart.',
+    bullets: ['Flows live in a site pack with a guide, tips and URL shortcuts. Read, edit or switch off any of it.', 'Flow health flags a flow that has started failing and proposes a fix.', 'Sites can publish their own flows for you.'],
+    link: ['Site packs and flows', 'user/site-packs/'],
+    lines: [{ k: 'rows', rows: [{ a: 'Download monthly invoices', b: '7 steps · last run today', tag: 'healthy' }, { a: 'Submit expense report', b: '5 steps · 3 weeks ago', tag: 'healthy' }, { a: 'Export the sales table', b: 'a step stopped matching', tag: 'needs a fix' }] }, { k: 'card', t: 'Resume “Download monthly invoices” at step 4?', b: ['Resume', 'Start over'] }] },
+  { id: 'tabs', icon: 'globe', tab: 'Across tabs', hint: 'Research and compare', title: 'Works across several tabs in one task.',
+    text: 'Ask it to compare, research or collect. It opens the pages it needs, switches between them, reads each one and brings the result back to the chat. It does one task at a time, and you can keep several chats.',
+    bullets: ['Research mode reads several independent sources, compares them and notes where they disagree.', 'It acts only on tabs it opened or tabs you allowed.', 'Save a page, a document or a table to your Brain from the chat.'],
+    link: ['Modes and agents', 'user/copilot/#modes'],
+    lines: [{ k: 'user', t: '/research Which of these three laptops lasts longest on battery?' }, { k: 'step', a: 'open', t: 'three review pages, one tab each' }, { k: 'step', a: 'read', t: 'battery tests and dates' }, { k: 'bot', t: 'Two sources agree on <b>Laptop B</b>. One older review says A. Sources and dates below.' }] },
+  { id: 'connect', icon: 'plug', tab: 'Connectors', hint: 'Use a service\'s API', title: 'Skip the website. Use the service\'s API.',
+    text: 'Connect GitHub, Slack, Notion and others once. The Copilot walks you through getting a key, keeps it on your computer, and uses the API when it is faster and steadier than clicking.',
+    bullets: ['The model never sees your key.', 'Reading is allowed. Writing or deleting asks you first.', 'It works even when nobody is watching the browser.'],
+    link: ['Connectors', 'user/connectors/'],
+    lines: [{ k: 'user', t: 'Create an issue in my repo for the login bug' }, { k: 'step', a: 'connector', t: 'GitHub is connected, using its API' }, { k: 'card', t: 'Create issue “Login fails on Safari”?', b: ['Allow once', 'Deny'] }] },
+  { id: 'brain', icon: 'search', tab: 'Brain', hint: 'Remembers what matters', title: 'It remembers, and finds it by meaning.',
+    text: 'People, places, projects and preferences become a memory you can see and edit. It learns from finished tasks and uses memory only when a task points at your own past.',
+    bullets: ['Hybrid Brain finds “budget restaurants” when you ask for “cheap places to eat”. It runs on your computer, offline.', 'Long pages are matched by passage, so deep details are found.', 'One local database. Export it to another computer as a file.'],
+    link: ['The Brain', 'user/brain/'],
+    lines: [{ k: 'user', t: 'Who handles my taxes?' }, { k: 'bot', t: '<b>Ravi</b> is your accountant. I found the quarterly filing notes linked to him.' }, { k: 'rows', rows: [{ a: 'Ravi is your accountant', b: 'memory', tag: 'by meaning' }, { a: 'Quarterly filing notes', b: 'saved page' }] }] },
+  { id: 'repeat', icon: 'calendar', tab: 'Repeat', hint: 'Reminders and watchers', title: 'Reminders and watchers that never act alone.',
+    text: 'Ask for a task to come back every day or week, or for a page to be watched. A price drop or a change shows as a Chrome notification. A reminder waits for your click before anything runs.',
+    bullets: ['Watchers are checked in the background with no AI, while Chrome is open.', 'Recurring tasks only remind you. You press start.', 'Keep your résumé or ID in My files and it attaches them when you approve.'],
+    link: ['Watchers and reminders', 'user/watchers-and-schedules/'],
+    lines: [{ k: 'user', t: 'Tell me when this flight drops below 400' }, { k: 'card', t: 'Watch this price, checked every few minutes?', b: ['Watch it', 'Cancel'] }, { k: 'rows', rows: [{ a: 'Flight LIS · below 400', b: 'checked a minute ago', tag: 'watching' }, { a: 'Check new invoices', b: 'every Monday', tag: 'reminder' }] }] },
+  { id: 'test', icon: 'bug', tab: 'Test your app', hint: 'For developers', title: 'Your coding agent writes UI tests. Sqiril replays them.',
+    text: 'Connect Claude Code, Codex, Antigravity or OpenCode over MCP. They explore your app in Chrome and save tests as plain sentences in your project, which replay with no AI and report for CI.',
+    bullets: ['Phone, tablet and desktop sizes, fake network errors, visual checks.', 'HTML report and JUnit XML. Exit code 1 on a failure.', 'Publish a guide and flows from your live site for Copilot users.'],
+    link: ['Web testing', 'web-testing/'],
+    lines: [{ k: 'code', t: '1. Go to http://localhost:5173\n2. Click button "Pay"\n3. Expect the text "Thank you"\n4. Expect no console errors' }, { k: 'rows', rows: [{ a: 'sqiril-copilot test', b: '12 passed · 0 failed · 8.4 s', tag: 'passed' }] }] },
+];
+
 const asks = [
   { icon: 'message', title: 'Email and messages', items: ['Reply to Priya, say I signed, and attach the contract', 'Find the invoice from March and forward it to accounts'] },
   { icon: 'briefcase', title: 'Work', items: ['Apply to this job with my résumé', 'Fill in this expense form with my usual details'] },
   { icon: 'pointer', title: 'Shopping and travel', items: ['Cheapest direct flight to Lisbon on the 14th?', 'Compare these three laptops on battery and weight'] },
-  { icon: 'search', title: 'Reading and research', items: ['What is this page about?', 'Tell me when this price drops below 2,000'] },
+  { icon: 'search', title: 'Reading and research', items: ['Compare what three sources say about this, and note where they disagree', 'Summarise this page and save it to my Brain'] },
+  { icon: 'file', title: 'Spreadsheets, docs and files', items: ['Copy the totals from this Sheet into my weekly report', 'Attach my résumé to this application'] },
+  { icon: 'calendar', title: 'Again and again', items: ['Tell me when this price drops below 2,000', 'Every Monday, remind me to check new invoices'] },
+  { icon: 'code', title: 'For developers', items: ['Open my app on localhost and test the checkout on a phone', 'Save that as a test and run it on every pull request'] },
+  { icon: 'terminal', title: 'Your computer and your services', items: ['Run git status in my project folder (asks first)', 'Create the issue in GitHub through its API'] },
 ];
 
-const pillars = [
-  { icon: 'globe', title: 'Your own Chrome', text: 'No new browser to adopt. It works in the Chrome you already use, so Google and every other sign-in already works.' },
-  { icon: 'layers', title: 'A Brain that remembers', text: 'People, places, preferences and what you did before, kept on your computer and used only when the task points at them.' },
-  { icon: 'search', title: 'Search by meaning', text: 'Hybrid Brain finds "budget restaurants" when you ask for "cheap places to eat", entirely locally and offline.' },
-  { icon: 'shield', title: 'Asks before it acts', text: 'Buying, sending, attaching files and deleting stop at a card that says what will happen. You approve it.' },
+const expect = [
+  { icon: 'zap', title: 'It does', items: ['Opens, reads and navigates pages in your signed-in Chrome', 'Clicks, types, picks options and fills whole forms', 'Works in Gmail, Docs, Sheets, dashboards and internal tools', 'Attaches your saved files and saves pages to its Brain', 'Reminds you of recurring tasks and watches pages for changes'] },
+  { icon: 'pointer', title: 'It asks you first', items: ['Before sending, buying, deleting or posting', 'Before every terminal command it wants to run', 'Before attaching one of your files', 'When it reaches a sign-in, a code or a CAPTCHA: it hands you the tab', 'When your request is unclear'] },
+  { icon: 'shield', title: 'It never', items: ['Types your passwords or payment details', 'Starts a scheduled task on its own: reminders wait for your click', 'Acts on tabs you have not allowed', 'Keeps your Brain on a server: it is one database on your computer (what a task needs goes to your own coding agent, as in any chat)', 'Holds an AI key: it uses your own coding agent sign-in'] },
 ];
 
-const parts = [
-  { t: 'Chrome extension', d: 'The chat in the side panel, and the bridge that acts on the tabs you allow.' },
-  { t: 'Local core', d: 'Runs the agent, the Brain and your flows. Listens on 127.0.0.1 only.' },
-  { t: 'Control panel', d: 'Brain, site packs, connectors, files, settings and chats, on a page the core serves.' },
+const stats = [
+  { n: '4', l: 'coding agents it works with', d: 'Claude Code, Codex, Antigravity, OpenCode' },
+  { n: '24', l: 'services to connect', d: 'GitHub, Slack, Notion, Stripe and more' },
+  { n: '0', l: 'API keys to buy', d: 'It uses your agent\'s own sign-in' },
+  { n: '3', l: 'parts, all on your computer', d: 'Chrome extension, local core, control panel' },
 ];
+
+const journey = [
+  { icon: 'message', t: 'You ask', d: 'Type in Chrome\'s side panel, in plain words. Add /research, /work or /teach to pick a mode.', ex: '“Download this month\'s invoices from the vendor portal”' },
+  { icon: 'search', t: 'It plans', d: 'It checks for a saved flow for this site, and your Brain if the task points at your past.', ex: 'Found flow “Download monthly invoices”, 7 steps' },
+  { icon: 'pointer', t: 'It works, you watch', d: 'Each click and page shows in the chat. Type a correction at any time, or press Stop.', ex: 'Opened Billing · picked November · clicked Export' },
+  { icon: 'shield', t: 'It asks first', d: 'Anything that sends, buys, deletes, posts or attaches stops at a card that says exactly what will happen.', ex: 'Save 6 PDFs to Downloads? Allow once · Cancel' },
+  { icon: 'layers', t: 'It learns', d: 'A finished task can become a flow, and new facts go to your Brain, where you can see and edit them.', ex: 'Next time: same task, fewer steps' },
+];
+
+const compare = {
+  task: 'Reorder my usual coffee beans',
+  chatbot: ['Open the store and sign in', 'Go to Your orders', 'Find the coffee you bought last time', 'Click Buy it again, check the size', 'Go to checkout and pay'],
+  sqiril: [
+    { t: 'Opened amazon.in in your Chrome', n: 'already signed in' },
+    { t: 'Found your usual: Blue Tokai, 250 g', n: 'from the Brain' },
+    { t: 'Added 2 to the cart, same address', n: 'the saved flow' },
+  ],
+  cols: ['Chatbot', 'AI browser', 'Browser script', 'Sqiril Copilot'],
+  // 'y' yes, 'n' no, 'p' partly, with a short note
+  rows: [
+    ['Does the steps for you', ['n', 'Tells you them'], ['y'], ['y'], ['y']],
+    ['Plain words, no code', ['y'], ['y'], ['n', 'You write code'], ['y']],
+    ['Your own Chrome and sign-ins', ['n'], ['n', 'A new browser'], ['p', 'Rarely'], ['y']],
+    ['Memory stays on your computer', ['n'], ['n'], ['-'], ['y']],
+    ['No new AI subscription', ['n'], ['n'], ['y'], ['y', 'Uses your coding agent']],
+    ['Asks before paying or sending', ['-'], ['p', 'Varies'], ['n'], ['y', 'Checked in code']],
+    ['Faster the second time', ['n'], ['p'], ['y'], ['y', 'Saves flows']],
+  ],
+};
+
+const searchDemo = {
+  q: 'cheap places to eat near the office',
+  keyword: [{ t: 'Office move checklist', why: 'matched “office”' }, { t: 'Places to visit in Goa', why: 'matched “places”' }],
+  meaning: [{ t: 'Budget restaurants within walking distance', why: 'same meaning' }, { t: 'Lunch spots under ₹300, saved from Zomato', why: 'same meaning' }, { t: 'Office move checklist', why: 'matched “office”' }],
+};
+
+const brainFacts = [
+  { n: '67% → 100%', l: 'answers found deep in long pages, after passage matching' },
+  { n: '1.3 → 0.3', l: 'loosely related results per unanswerable question' },
+  { n: '34 MB', l: 'default model download. Runs offline, no graphics card' },
+];
+
+const connectors = ['GitHub', 'GitLab', 'Slack', 'Notion', 'Linear', 'Asana', 'ClickUp', 'monday.com', 'Todoist', 'Airtable', 'HubSpot', 'Intercom', 'Stripe', 'SendGrid', 'Calendly', 'Typeform', 'Figma', 'Dropbox', 'Vercel', 'Cloudflare', 'Sentry', 'OpenAI', 'Anthropic', 'Hugging Face'];
+
+const agentsList = [
+  { n: 'Claude Code', d: 'Anthropic' }, { n: 'Codex', d: 'OpenAI' }, { n: 'Antigravity', d: 'Google' }, { n: 'OpenCode', d: 'Open source' },
+];
+
+const devPoints = [
+  { icon: 'code', t: 'Tests in plain sentences', d: 'Go to, Click, Type, Expect. Saved in your project\'s .sqiril folder and reviewed like code.' },
+  { icon: 'zap', t: 'Replays with no AI', d: 'Runs are fast, repeatable and cost nothing per run.' },
+  { icon: 'monitor', t: 'Phone, tablet and desktop', d: 'Device sizes, fake network errors, console checks and screenshot comparison.' },
+  { icon: 'activity', t: 'Ready for CI', d: 'HTML report, JUnit XML, and exit code 1 when something fails.' },
+];
+
+const faq = [
+  { q: 'What gets installed?', a: 'Three parts, all on your computer: the Chrome extension (the chat in the side panel, which acts on the tabs you allow), the local core (runs the agent, the Brain and your flows, and listens on 127.0.0.1 only), and the control panel (Brain, site packs, connectors, files, settings and chats, on a page the core serves).' },
+  { q: 'Do I need an API key or a new subscription?', a: 'No. Sqiril uses a coding agent you already have (Claude Code, Codex, Antigravity or OpenCode) and that app\'s own sign-in. Connector keys are optional, only for services you choose to connect.' },
+  { q: 'Can it see or type my passwords?', a: 'It never types passwords or payment details. When it reaches a sign-in page, a CAPTCHA or a paywall, it hands over to you and waits.' },
+  { q: 'Where is my data kept?', a: 'In one local database in ~/.sqiril-copilot on your computer. The core listens on 127.0.0.1 only. Page content the task needs is sent to your coding agent, the same as when you use it directly.' },
+  { q: 'Will it do something without asking?', a: 'Sending, buying, deleting, posting, attaching your files and every terminal command stop at a card first. Reminders never start a task: they wait for your click.' },
+  { q: 'Which browsers and systems?', a: 'Chrome or Chromium on Windows, macOS or Linux, 64-bit. It works in the Chrome you already use, so your sign-ins keep working.' },
+  { q: 'Can it run several tasks at once?', a: 'It does one task at a time, and that task can use several tabs. You can keep many chats and come back to them.' },
+  { q: 'Does Hybrid Brain need the internet or a GPU?', a: 'Only once, to download the model (34 MB by default). After that it searches offline, on any 64-bit CPU.' },
+  { q: 'What if a site changes its layout?', a: 'It reads the page again instead of relying on fixed positions. Flow health flags a flow that has started failing and proposes a fix.' },
+];
+
 ---
 <Site title="Sqiril Copilot: an AI that does the work in the Chrome you already use" description="Ask in plain words and Sqiril Copilot clicks, types and fills in forms on real websites in your own Chrome, remembers what matters, and asks before anything risky. It runs on your computer.">
   <section class="relative overflow-hidden">
@@ -48,21 +173,206 @@ const parts = [
           <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Install Sqiril Copilot</a>
           <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium shadow-xs backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-muted">See what it does <Icon name="arrow" class="size-4" /></a>
         </div>
-        <pre class="mx-auto mt-8 inline-block rounded-xl border border-border bg-card/80 px-5 py-3 text-left font-mono text-[13px] shadow-xs">npm install -g sqiril-copilot &amp;&amp; sqiril-copilot</pre>
+        <pre class="mx-auto mt-8 inline-block max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-card/80 px-5 py-3 text-left font-mono text-[13px] shadow-xs">npm install -g sqiril-copilot &amp;&amp; sqiril-copilot</pre>
       </div>
 
-      <!-- a small picture of the side panel -->
-      <div class="mx-auto mt-12 max-w-md">
-        <div class="overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-primary/10">
-          <div class="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2.5 text-xs font-medium text-muted-foreground"><img src={u('favicon.svg')} alt="" class="size-4 rounded" /> Sqiril Copilot</div>
-          <div class="space-y-3 p-4 text-sm">
-            <div class="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground">Reply to Priya, say I signed, and attach the contract</div>
-            <div class="max-w-[90%] rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 text-muted-foreground">Using your memory: <span class="text-foreground">Priya is your lawyer</span>. Opening the thread in Gmail…</div>
-            <div class="rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-xs text-muted-foreground"><span class="font-mono text-foreground">attach</span> Contract-signed.pdf from My files</div>
-            <div class="rounded-2xl border border-primary/40 bg-primary/5 p-3.5">
-              <p class="font-medium">Send this reply to Priya?</p>
-              <div class="mt-2.5 flex gap-2"><span class="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">Allow once</span><span class="rounded-lg border border-border px-3 py-1 text-xs font-medium">Deny</span></div>
+      <!-- the feature showcase: pick a tab, see what it does -->
+      <div id="showcase" class="mx-auto mt-14 max-w-6xl" data-showcase>
+        <div class="grid gap-6 lg:grid-cols-[250px_1fr]">
+          <div role="tablist" aria-label="What Sqiril Copilot can do" class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
+            {showcase.map((t, i) => (
+              <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={t.id}
+                class="group relative flex shrink-0 items-center gap-3 rounded-2xl border border-transparent px-3.5 py-2.5 text-left transition-colors hover:bg-muted/70 aria-selected:border-border aria-selected:bg-card aria-selected:shadow-sm">
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground transition-colors group-aria-selected:bg-primary group-aria-selected:text-primary-foreground"><Icon name={t.icon} class="size-[18px]" /></span>
+                <span class="min-w-0"><span class="block text-sm font-semibold tracking-tight">{t.tab}</span><span class="hidden text-xs text-muted-foreground lg:block">{t.hint}</span></span>
+                <span class="tab-bar pointer-events-none absolute inset-x-3.5 bottom-0 hidden h-0.5 origin-left scale-x-0 rounded-full bg-primary group-aria-selected:block"></span>
+              </button>
+            ))}
+          </div>
+          <div class="min-w-0">
+            {showcase.map((t, i) => (
+              <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-panel={t.id} hidden={i !== 0} class="show-panel grid items-center gap-8 rounded-3xl border border-border/80 bg-card/60 p-5 shadow-sm backdrop-blur sm:p-8 md:grid-cols-[1fr_340px]">
+                <div class="text-left">
+                  <h2 class="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h2>
+                  <p class="mt-3 leading-relaxed text-muted-foreground">{t.text}</p>
+                  <ul class="mt-5 space-y-2.5 text-sm leading-relaxed">
+                    {t.bullets.map((b) => <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span class="text-muted-foreground">{b}</span></li>)}
+                  </ul>
+                  <a href={u(t.link[1])} class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">{t.link[0]} <Icon name="arrow" class="size-4" /></a>
+                </div>
+                <div class="overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-primary/10">
+                  <div class="flex items-center gap-2 border-b border-border bg-muted/50 px-3.5 py-2 text-xs font-medium text-muted-foreground"><img src={u('favicon.svg')} alt="" class="size-4 rounded" /> Sqiril Copilot</div>
+                  <div class="show-lines min-h-[250px] space-y-2.5 p-3.5 text-[13px]">
+                    {t.lines.map((l) => {
+                      if (l.k === 'user') return <div class="ml-auto max-w-[88%] rounded-2xl rounded-br-md bg-primary px-3 py-2 text-primary-foreground">{l.t}</div>;
+                      if (l.k === 'bot') return <div class="max-w-[92%] rounded-2xl rounded-bl-md bg-muted px-3 py-2 text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground" set:html={l.t} />;
+                      if (l.k === 'step') return <div class="rounded-xl border border-border bg-background/60 px-3 py-2 text-xs text-muted-foreground"><span class="font-mono text-foreground">{l.a}</span> {l.t}</div>;
+                      if (l.k === 'rec') return <div class="flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-medium text-primary"><span class="size-2 animate-pulse rounded-full bg-primary"></span>{l.t}</div>;
+                      if (l.k === 'code') return <pre class="overflow-x-auto rounded-xl border border-border bg-muted/50 p-3 font-mono text-[11.5px] leading-relaxed">{l.t}</pre>;
+                      if (l.k === 'rows') return <div class="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-background/60">{l.rows.map((r) => <div class="flex items-center justify-between gap-3 px-3 py-2"><span class="min-w-0"><span class="block truncate text-foreground">{r.a}</span>{r.b && <span class="block truncate text-[11px] text-muted-foreground">{r.b}</span>}</span>{r.tag && <span class="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-medium text-primary">{r.tag}</span>}</div>)}</div>;
+                      return <div class="rounded-2xl border border-primary/40 bg-primary/5 p-3"><p class="font-medium">{l.t}</p><div class="mt-2 flex gap-2">{l.b.map((b, j) => <span class={j === 0 ? 'rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground' : 'rounded-lg border border-border px-3 py-1 text-xs font-medium'}>{b}</span>)}</div></div>;
+                    })}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
+          <span class="inline-flex items-center gap-1.5"><Icon name="globe" class="size-3.5 text-primary" /> Chrome on Linux, macOS, Windows</span>
+          <span class="inline-flex items-center gap-1.5"><Icon name="terminal" class="size-3.5 text-primary" /> Node 24+ and one coding agent you already use</span>
+          <span class="inline-flex items-center gap-1.5"><Icon name="lock" class="size-3.5 text-primary" /> Runs on your computer</span>
+          <span class="inline-flex items-center gap-1.5"><Icon name="shield" class="size-3.5 text-primary" /> Asks before it sends, buys or deletes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-border/70 bg-card/50">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-px px-5 lg:grid-cols-4">
+      {stats.map((x) => (
+        <div class="px-2 py-8 text-center sm:px-6">
+          <p class="font-mono text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{x.n}</p>
+          <p class="mt-2 text-sm font-semibold">{x.l}</p>
+          <p class="mt-1 text-xs text-muted-foreground">{x.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section data-reveal class="bg-muted/30">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <p class="text-xs font-semibold uppercase tracking-widest text-primary">How it compares</p>
+      <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">A chatbot tells you the steps. This <span class="font-serif font-normal italic text-gradient">does them.</span></h2>
+      <p class="mt-4 max-w-2xl text-muted-foreground">Same request, three ways. <span class="whitespace-nowrap rounded-full border border-border bg-card px-3 py-1 font-mono text-[13px] text-foreground">“{compare.task}”</span></p>
+
+      <div class="mt-10 grid items-stretch gap-5 lg:grid-cols-[1fr_1fr_1.25fr]">
+        <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div class="flex items-center gap-2.5"><span class="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="message" class="size-4" /></span><h3 class="font-semibold">A chatbot</h3></div>
+          <div class="mt-5 rounded-2xl rounded-tl-sm bg-muted/70 p-4 text-sm leading-relaxed">
+            <p class="text-muted-foreground">Sure! Here's how:</p>
+            <ol class="mt-2 list-decimal space-y-1 pl-5">{compare.chatbot.map((x) => <li>{x}</li>)}</ol>
+          </div>
+          <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-muted-foreground"><Icon name="x" class="size-4 text-red-500" />You still do all five steps.</p>
+        </div>
+
+        <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div class="flex items-center gap-2.5"><span class="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="globe" class="size-4" /></span><h3 class="font-semibold">An AI browser</h3></div>
+          <ul class="mt-5 space-y-3 text-sm">
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />Does the steps, in a browser you switch to.</li>
+            <li class="flex gap-2.5"><Icon name="lock" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />Sign in to the store, your mail and the rest again.</li>
+            <li class="flex gap-2.5"><Icon name="layers" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />Your history and memory live on their servers.</li>
+            <li class="flex gap-2.5"><Icon name="zap" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />Another AI plan to pay for.</li>
+          </ul>
+          <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium text-muted-foreground"><Icon name="x" class="size-4 text-red-500" />A new browser to move into.</p>
+        </div>
+
+        <div class="relative flex flex-col rounded-2xl border-2 border-primary/60 bg-card p-6 shadow-lg shadow-primary/10">
+          <span class="absolute -top-3 right-5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">This one</span>
+          <div class="flex items-center gap-2.5"><span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Icon name="sparkles" class="size-4" /></span><h3 class="font-semibold">Sqiril Copilot</h3><span class="ml-auto text-xs text-muted-foreground">in your Chrome</span></div>
+          <ul class="mt-5 space-y-2.5">
+            {compare.sqiril.map((x, i) => (
+              <li class="cmp-step flex items-start gap-2.5 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 text-sm" style={`--d:${0.25 + i * 0.45}s`}>
+                <span class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="check" class="size-3" /></span>
+                <span class="flex-1"><span class="block">{x.t}</span><span class="block text-xs text-muted-foreground">{x.n}</span></span>
+              </li>
+            ))}
+            <li class="cmp-step rounded-xl border border-primary/40 bg-primary/5 p-3.5 text-sm" style={`--d:${0.25 + compare.sqiril.length * 0.45}s`}>
+              <p class="flex items-center gap-2 font-medium"><Icon name="shield" class="size-4 text-primary" />Place order: 2 × Blue Tokai, ₹1,140?</p>
+              <div class="mt-3 flex gap-2"><span class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">Allow once</span><span class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium">Deny</span></div>
+            </li>
+          </ul>
+          <p class="mt-auto flex items-center gap-2 pt-5 text-sm font-medium"><Icon name="check" class="size-4 text-primary" />Done for you. Nothing paid until you say so.</p>
+        </div>
+      </div>
+
+      <div class="mt-8 overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-sm">
+        <table class="w-full min-w-[720px] text-left text-sm">
+          <thead><tr class="border-b border-border/70">
+            <th class="px-5 py-3.5"></th>
+            {compare.cols.map((c, i) => <th class={`px-4 py-3.5 text-center text-[13px] font-semibold ${i === 3 ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>{c}</th>)}
+          </tr></thead>
+          <tbody>
+            {compare.rows.map((r) => (
+              <tr class="border-b border-border/50 last:border-0">
+                <td class="px-5 py-3 font-medium">{r[0]}</td>
+                {r.slice(1).map((c, i) => (
+                  <td class={`px-4 py-3 text-center ${i === 3 ? 'bg-primary/5' : ''}`}>
+                    <span class="inline-flex flex-col items-center gap-0.5">
+                      {c[0] === 'y' && <span class={`grid size-5 place-items-center rounded-full ${i === 3 ? 'bg-primary text-primary-foreground' : 'bg-foreground/10 text-foreground'}`}><Icon name="check" class="size-3" /></span>}
+                      {c[0] === 'n' && <span class="grid size-5 place-items-center rounded-full bg-muted text-muted-foreground/70"><Icon name="x" class="size-3" /></span>}
+                      {c[0] === 'p' && <span class="grid size-5 place-items-center rounded-full bg-muted text-[11px] font-bold text-muted-foreground">~</span>}
+                      {c[0] === '-' && <span class="text-muted-foreground/60">–</span>}
+                      {c[1] && <span class={`text-[11.5px] leading-tight ${i === 3 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{c[1]}</span>}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">A task, start to finish</p>
+    <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">You stay in charge from the first word to the last click.</h2>
+    <ol class="relative mt-12 grid gap-6 lg:grid-cols-5">
+      <span class="pointer-events-none absolute left-5 right-5 top-5 hidden h-px bg-gradient-to-r from-primary/60 via-primary/30 to-primary/60 lg:block"></span>
+      {journey.map((j, i) => (
+        <li class="relative">
+          <span class="relative grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background"><Icon name={j.icon} class="size-[18px]" /></span>
+          <p class="mt-4 text-xs font-semibold text-muted-foreground">Step {i + 1}</p>
+          <h3 class="mt-0.5 font-semibold tracking-tight">{j.t}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{j.d}</p>
+          <p class="mt-3 rounded-xl border border-border/70 bg-muted/50 px-3 py-2 font-mono text-[11.5px] leading-relaxed">{j.ex}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section data-reveal class="border-y border-border/70 bg-muted/30"><div class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Things to ask</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Say it the way you would to a person.</h2>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {asks.map((a) => (
+        <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={a.icon} class="size-[18px]" /></span><h3 class="font-semibold tracking-tight">{a.title}</h3></div>
+          <ul class="mt-4 space-y-2.5">{a.items.map((i) => <li class="rounded-xl bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground">“{i}”</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  </section>
+
+  <section data-reveal class="mx-auto max-w-6xl px-5 py-20">
+    <div class="grid items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-primary">The Brain and Hybrid Brain</p>
+        <h2 class="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">A memory you can see, that finds things by meaning.</h2>
+        <p class="mt-4 text-muted-foreground">The Brain keeps people, places, projects, preferences and saved pages, linked together. Turn on Hybrid Brain and search understands what you mean, not only the words you typed. It all stays in one database on your computer.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+          {brainFacts.map((f) => (
+            <div class="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+              <p class="font-mono text-lg font-semibold text-primary">{f.n}</p>
+              <p class="mt-1 text-xs leading-relaxed text-muted-foreground">{f.l}</p>
             </div>
+          ))}
+        </div>
+        <p class="mt-4 text-xs text-muted-foreground">Figures from our own test set, not a public benchmark.</p>
+        <a href={u('user/brain/#hybrid-brain')} class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">How Hybrid Brain works <Icon name="arrow" class="size-3.5" /></a>
+      </div>
+      <div class="rounded-3xl border border-border/80 bg-card p-5 shadow-lg sm:p-6">
+        <div class="flex items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm"><Icon name="search" class="size-4 text-muted-foreground" />{searchDemo.q}</div>
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Words only</p>
+            <ul class="mt-3 space-y-2">{searchDemo.keyword.map((r) => <li class="rounded-xl border border-border/70 px-3 py-2 text-sm opacity-70">{r.t}<span class="block text-[11px] text-muted-foreground">{r.why}</span></li>)}</ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-primary">With Hybrid Brain</p>
+            <ul class="mt-3 space-y-2">{searchDemo.meaning.map((r, i) => <li class={`rounded-xl border px-3 py-2 text-sm ${i < 2 ? 'border-primary/40 bg-primary/5' : 'border-border/70'}`}>{r.t}<span class="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">{i < 2 && <span class="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">by meaning</span>}{r.why}</span></li>)}</ul>
           </div>
         </div>
       </div>
@@ -71,51 +381,142 @@ const parts = [
 
   <section data-reveal class="border-y border-border/70 bg-muted/30">
     <div class="mx-auto max-w-6xl px-5 py-20">
-      <p class="text-xs font-semibold uppercase tracking-widest text-primary">Why Sqiril Copilot</p>
-      <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">A chatbot tells you the steps. This <span class="font-serif font-normal italic text-gradient">does them.</span></h2>
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {pillars.map((p) => (
-          <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-            <span class="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><Icon name={p.icon} class="size-5" /></span>
-            <h3 class="mt-4 font-semibold tracking-tight">{p.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
-          </div>
-        ))}
+      <div class="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-primary">Connectors</p>
+          <h2 class="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">24 services, straight through their API.</h2>
+          <p class="mt-4 text-muted-foreground">Connect a service once and the Copilot uses its API when that is faster and steadier than clicking. It walks you through getting the key on the service's own site.</p>
+          <ul class="mt-6 space-y-2.5 text-sm text-muted-foreground">
+            <li class="flex gap-2"><Icon name="lock" class="mt-0.5 size-4 shrink-0 text-primary" />Keys stay in a file only your user can read. The model never sees them.</li>
+            <li class="flex gap-2"><Icon name="shield" class="mt-0.5 size-4 shrink-0 text-primary" />Reading is allowed. Creating, changing or deleting asks you first.</li>
+            <li class="flex gap-2"><Icon name="plug" class="mt-0.5 size-4 shrink-0 text-primary" />Something else? Add your own service with its address and key.</li>
+          </ul>
+        </div>
+        <div class="flex flex-wrap content-start gap-2.5">
+          {connectors.map((c) => <span class="rounded-full border border-border/80 bg-card px-4 py-2 text-sm font-medium shadow-xs transition hover:-translate-y-0.5 hover:border-primary/50">{c}</span>)}
+          <span class="rounded-full border border-dashed border-primary/50 px-4 py-2 text-sm font-medium text-primary">+ your own</span>
+        </div>
       </div>
     </div>
   </section>
 
   <section data-reveal class="mx-auto max-w-6xl px-5 py-20">
-    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Things to ask</p>
-    <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Say it the way you would to a person.</h2>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2">
-      {asks.map((a) => (
-        <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-          <div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={a.icon} class="size-[18px]" /></span><h3 class="font-semibold tracking-tight">{a.title}</h3></div>
-          <ul class="mt-4 space-y-2.5">{a.items.map((i) => <li class="rounded-xl bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground">“{i}”</li>)}</ul>
+    <div class="grid items-center gap-12 lg:grid-cols-2">
+      <div class="order-2 lg:order-1 overflow-hidden rounded-3xl border border-border/80 bg-[#16120f] text-[13px] text-neutral-200 shadow-lg">
+        <div class="flex items-center gap-1.5 border-b border-white/10 px-4 py-3"><span class="size-2.5 rounded-full bg-white/20"></span><span class="size-2.5 rounded-full bg-white/20"></span><span class="size-2.5 rounded-full bg-white/20"></span><span class="ml-3 font-mono text-xs text-neutral-400">.sqiril/tests/checkout.md</span></div>
+        <pre class="px-5 py-4 font-mono leading-relaxed"><span class="text-neutral-500"># Checkout works on a phone</span>
+<span class="text-neutral-500">device: phone</span>
+
+1. Go to http://localhost:5173/cart
+2. Click button "Checkout"
+3. Type "4242 4242 4242 4242" into "Card number"
+4. Click button "Pay"
+5. Expect the text "Thank you"
+6. Expect no console errors</pre>
+        <div class="border-t border-white/10 px-5 py-4 font-mono">
+          <p><span class="text-[#fc6a2d]">$</span> sqiril-copilot test --junit</p>
+          <p class="mt-1 text-emerald-400">✓ checkout.md <span class="text-neutral-500">2.1s</span></p>
+          <p class="text-emerald-400">✓ sign-up.md <span class="text-neutral-500">1.4s</span></p>
+          <p class="mt-1 text-neutral-400">2 passed · 0 failed · report.html</p>
         </div>
+      </div>
+      <div class="order-1 lg:order-2">
+        <p class="text-xs font-semibold uppercase tracking-widest text-primary">For developers</p>
+        <h2 class="mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Your coding agent gets a real browser, and your app gets tests.</h2>
+        <p class="mt-4 text-muted-foreground">Connect your coding agent to Sqiril over MCP. It opens your app in Chrome, clicks through it like a user, and saves what it checked as a plain-sentence test you can read.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          {devPoints.map((d) => (
+            <div class="flex gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={d.icon} class="size-[18px]" /></span>
+              <div><h3 class="text-sm font-semibold">{d.t}</h3><p class="mt-1 text-sm leading-relaxed text-muted-foreground">{d.d}</p></div>
+            </div>
+          ))}
+        </div>
+        <div class="mt-8 flex flex-wrap gap-2">
+          {agentsList.map((a) => <span class="rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-xs font-medium shadow-xs">{a.n} <span class="text-muted-foreground">· {a.d}</span></span>)}
+        </div>
+        <a href={u('web-testing/')} class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">Web testing <Icon name="arrow" class="size-3.5" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal class="border-y border-border/70 bg-muted/30"><div class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">What to expect</p>
+    <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Clear about what it does, what it asks, and what it never does.</h2>
+    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+      {expect.map((c) => (
+        <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <h3 class="flex items-center gap-2 font-semibold tracking-tight"><Icon name={c.icon} class="size-[18px] text-primary" />{c.title}</h3>
+          <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-muted-foreground">{c.items.map((i) => <li class="flex gap-2"><Icon name={c.title === 'It never' ? 'x' : 'check'} class="mt-0.5 size-4 shrink-0 text-primary" /><span>{i}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <p class="mt-6 text-sm text-muted-foreground">More in <a href={u('user/safety/')} class="font-medium text-primary underline-offset-4 hover:underline">Safety, privacy and approvals</a>, and every feature on the <a href={u('features/')} class="font-medium text-primary underline-offset-4 hover:underline">features page</a>.</p>
+  </div>
+  </section>
+
+  <section data-reveal class="mx-auto max-w-4xl px-5 py-20">
+    <p class="text-center text-xs font-semibold uppercase tracking-widest text-primary">Questions</p>
+    <h2 class="mt-2 text-center text-3xl font-semibold tracking-tight sm:text-4xl">Before you install</h2>
+    <div class="mt-10 divide-y divide-border/70 rounded-2xl border border-border/80 bg-card shadow-sm">
+      {faq.map((f) => (
+        <details class="group px-5 py-4 sm:px-6">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{f.q}<Icon name="chevron" class="size-4 shrink-0 text-muted-foreground rotate-90 transition-transform group-open:-rotate-90" /></summary>
+          <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+        </details>
       ))}
     </div>
   </section>
 
-  <section data-reveal class="border-t border-border/70 bg-muted/30">
-    <div class="mx-auto max-w-6xl px-5 py-20">
-      <p class="text-xs font-semibold uppercase tracking-widest text-primary">How it runs</p>
-      <h2 class="mt-2 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Three parts, all on your computer.</h2>
-      <p class="mt-4 max-w-2xl text-muted-foreground">It uses the coding agent you already have (Claude Code, Codex, Antigravity or OpenCode) and that app's own sign-in, so there is no API key to manage and no new subscription.</p>
-      <div class="mt-10 grid gap-5 lg:grid-cols-3">
-        {parts.map((p, i) => (
-          <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
-            <span class="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm font-semibold text-primary-foreground">{i + 1}</span>
-            <h3 class="mt-4 font-semibold tracking-tight">{p.t}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{p.d}</p>
-          </div>
-        ))}
+  <section data-reveal class="px-5 pb-24">
+    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground shadow-xl sm:px-12">
+      <div class="bg-dots pointer-events-none absolute inset-0 opacity-20"></div>
+      <h2 class="relative text-balance text-3xl font-semibold tracking-tight sm:text-5xl">Give it the next boring task.</h2>
+      <p class="relative mx-auto mt-4 max-w-xl text-pretty text-white/90">Install in a couple of minutes. It runs on your computer, uses the coding agent you already have, and asks before anything that matters.</p>
+      <div class="relative mx-auto mt-8 flex max-w-lg items-center gap-2 rounded-xl bg-black/25 py-2 pl-4 pr-2 text-left font-mono text-sm">
+        <span class="flex-1 truncate">npm install -g sqiril-copilot &amp;&amp; sqiril-copilot</span>
+        <button type="button" data-copy="npm install -g sqiril-copilot && sqiril-copilot" class="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium transition hover:bg-white/25"><Icon name="copy" class="size-3.5" /><span>Copy</span></button>
       </div>
-      <div class="mt-10 flex flex-wrap gap-3">
-        <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition hover:opacity-90">Install <Icon name="arrow" class="size-4" /></a>
-        <a href={u('getting-started/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium transition hover:bg-muted">Read the guide</a>
+      <div class="relative mt-8 flex flex-wrap justify-center gap-3">
+        <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#16120f] shadow-lg transition hover:-translate-y-0.5">Install guide <Icon name="arrow" class="size-4" /></a>
+        <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-medium text-white transition hover:bg-white/10">All features</a>
       </div>
     </div>
   </section>
 </Site>
+
+<script>
+  // The hero showcase: tabs that switch by click, arrow keys or on their own every few seconds (stops once you touch it).
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy || ''); const l = b.querySelector('span'); if (l) { l.textContent = 'Copied'; setTimeout(() => (l.textContent = 'Copy'), 1500); } } catch {}
+  }));
+  const root = document.querySelector<HTMLElement>('[data-showcase]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    let i = 0, timer = 0, stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (n: number, focus = false) => {
+      i = (n + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach((p, k) => { p.hidden = k !== i; });
+      if (focus) tabs[i].focus({ preventScroll: true });
+      // Scroll only the tab row sideways (on phones), never the page.
+      const bar = tabs[i].parentElement;
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: tabs[i].offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2, behavior: 'smooth' });
+    };
+    const stop = () => { stopped = true; clearInterval(timer); root.removeAttribute('data-playing'); };
+    const start = () => { if (!stopped && !document.hidden) { root.setAttribute('data-playing', ''); timer = window.setInterval(() => show(i + 1), 7000); } };
+    const pause = () => { clearInterval(timer); root.removeAttribute('data-playing'); };
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => { stop(); show(k); });
+      t.addEventListener('keydown', (e) => {
+        const next = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+        if (next !== null) { e.preventDefault(); stop(); show(next, true); }
+      });
+    });
+    root.addEventListener('pointerenter', pause);
+    root.addEventListener('pointerleave', start);
+    root.addEventListener('focusin', stop);
+    start();
+  }
+</script>
