@@ -51,4 +51,4 @@ Personal details are removed before an entry is stored: your home folder becomes
 
 On the Brain page, the **Memory settings** tab has **Tidy up memory** (merges duplicates and tidies the graph) and **Delete everything**, which empties the Brain. Site packs has per-site delete buttons. See [The Brain]({% link user/brain.md %}).
 
-For setup problems, **Setup & health** has a Health checks tab. See [Troubleshooting]({% link user/troubleshooting.md %}).
+For setup problems, open **Health** in the control panel. See [Troubleshooting]({% link user/troubleshooting.md %}).

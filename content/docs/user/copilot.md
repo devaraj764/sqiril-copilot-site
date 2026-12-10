@@ -31,7 +31,7 @@ The extension acts only on **tabs it opened, or tabs you pressed Allow on**. You
 
 ## The coding agent
 
-Two different things are called "agent" here. The **coding agent** is the program that does the thinking: Claude Code (the default), Codex, Antigravity or OpenCode. A **mode** is a focus inside the chat: General, Research, Work or Teach. You choose both.
+Two different things are called "agent" here. The **coding agent** is the program that does the thinking: Claude Code (the default), Codex, Gemini CLI, Antigravity or OpenCode. A **mode** is a focus inside the chat: General, Research, Work or Teach. You choose both.
 
 ### Sqiril holds no AI keys
 
@@ -41,6 +41,7 @@ What each agent is held back from while it works for the Copilot:
 
 - **Claude Code**: its files, terminal and web tools are switched off.
 - **Codex**: its terminal is limited to read-only.
+- **Gemini CLI**: only the Sqiril tools are offered to it, so its own shell, file and web tools do not exist for the run.
 - **Antigravity**: anything except the browser tools is blocked while a task runs.
 - **OpenCode**: its shell, file editing and web fetch are denied.
 
@@ -54,6 +55,7 @@ If the agent you choose is missing, Settings shows "wasn't found on this compute
 
 - Claude Code: `npm install -g @anthropic-ai/claude-code`
 - Codex: `npm install -g @openai/codex`
+- Gemini CLI: `npm install -g @google/gemini-cli`. Run `gemini` once in a terminal to sign in, or set `GEMINI_API_KEY`.
 - OpenCode: a curl installer script on Linux and macOS; on Windows it opens opencode.ai.
 - Antigravity: opens its download page. It provides the `agy` command.
 

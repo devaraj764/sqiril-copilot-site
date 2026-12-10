@@ -22,16 +22,32 @@ Sqiril Copilot works in the Chrome you already use, so your sign-ins (Google inc
 
 - Chrome or Chromium.
 - Node.js 24 or newer (`node --version`).
-- One coding agent installed and signed in: Claude Code, Codex, Antigravity or OpenCode. Sqiril uses that app's own sign-in or subscription.
+- One coding agent installed and signed in: Claude Code, Codex, Gemini CLI, Antigravity or OpenCode. Sqiril uses that app's own sign-in or subscription.
 
 ## Install
 
 ```sh
 npm install -g sqiril-copilot
-sqiril-copilot
+sqiril-copilot start
 ```
 
-You can also run it once with `npx sqiril-copilot`. The first start opens the control panel on an install guide, and copies the extension to `~/.sqiril-copilot/extension`.
+`start` runs it in the background and gives the terminal back. The first start opens the control panel on the **Get started** guide (in Chrome when it is installed, otherwise in your default browser), and copies the extension to `~/.sqiril-copilot/extension`. The guide walks through the extension, choosing your coding agent, the Brain and optional connections.
+
+## Keep it running
+
+The chat in Chrome works while Sqiril Copilot runs.
+
+| Command | What it does |
+|---|---|
+| `sqiril-copilot start` | Runs it in the background |
+| `sqiril-copilot stop` | Stops it |
+| `sqiril-copilot status` | Running or not, the port, whether Chrome is connected |
+| `sqiril-copilot restart` | Stops and starts it, for example after an update |
+| `sqiril-copilot logs` | Its recent output (`-f` keeps following) |
+| `sqiril-copilot autostart on` | Starts it whenever you log in (`off` undoes it) |
+| `sqiril-copilot` | Runs it in this terminal instead; Ctrl+C stops it |
+
+Start at login uses your system's own way: a systemd user service on Linux, a LaunchAgent on macOS, the Startup folder on Windows. No admin rights are needed. The **Get started** guide has the same switch. It needs an installed copy, not `npx`.
 
 ## Add the extension
 
@@ -44,7 +60,7 @@ Chrome 156 ignores the `--load-extension` flag, so this manual step is needed fo
 
 ## Pair
 
-The control panel shows a pairing token. Click the Sqiril icon in Chrome, paste the token and press **Pair**. The panel then shows **connected**. The token lives in `~/.sqiril-copilot/token` and only the extension you paired can use the core.
+Usually there is nothing to do. With the control panel open in Chrome, the extension pairs by itself as soon as it is loaded, and the guide's *Add the extension to Chrome* step turns green: **Paired**. If it does not, reload the control panel page, or use **Pair by hand instead**: click the Sqiril icon in Chrome, paste the pairing token and press **Pair**. The panel then shows **connected**. The token lives in `~/.sqiril-copilot/token` and only the extension you paired can use the core.
 
 ## Your first task
 

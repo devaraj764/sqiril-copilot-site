@@ -35,6 +35,12 @@ Open the control panel (`sqiril-copilot`) and go to **Connect MCP**.
 | Antigravity | `agy mcp add --header "Authorization: Bearer <token>" sqiril http://127.0.0.1:17872/mcp` |
 | Grok Build | `agent mcp add --transport http sqiril http://127.0.0.1:17872/mcp -H "Authorization: Bearer <token>"` |
 
+Gemini CLI: run this in a terminal (there is no one-click card for it yet):
+
+```
+gemini mcp add --transport http --header "Authorization: Bearer YOUR_TOKEN" sqiril URL
+```
+
 OpenCode: add this to `opencode.json`:
 
 ```json

@@ -11,7 +11,11 @@ description: Every page in the control panel, plus the Activity log and token us
 1. TOC
 {:toc}
 
-The control panel is the web window served by the running Copilot core. You chat in Chrome's side panel; you manage everything else here. The left menu has three groups.
+The control panel is the web window served by the running Copilot core. You chat in Chrome's side panel; you manage everything else here. **Get started** sits at the top of the left menu, above three groups.
+
+## Get started
+
+The first-run guide. Each step turns green when it is done: Sqiril running (with a *Start when I log in* switch), the Chrome extension (with buttons to copy the extensions page address and to show the extension folder; it pairs by itself), choosing your coding agent, the Brain, and optional connectors and MCP.
 
 ## Workspace
 
@@ -29,7 +33,7 @@ The control panel is the web window served by the running Copilot core. You chat
 
 ## System
 
-- **Setup & health**: two tabs. One walks you through installing the Chrome extension (extensions page, Developer mode, Load unpacked, pin the icon, pair with the token, reload old tabs). The other, **Health checks**, runs a list of checks with a fix hint for anything that fails; press Check again after fixing something.
+- **Health**: live checks of the core, Chrome, the coding agent, the Brain and more, with a fix for each problem. Refreshed every 15 seconds.
 - **Connect MCP**: lets an outside coding agent use your Chrome through the Copilot. You install the Copilot's tools into Claude Code, Codex and others, and there is a manual setup for any other MCP agent. It is off until you turn it on. This is separate from the chat.
 - **Updates & data**: check for a new version, export or import the Brain, and send problem reports. See [Backup, updates and problem reports]({% link user/backup-and-share.md %}).
 - **Usage**: tokens and an estimated cost. See [Usage](#usage) below.

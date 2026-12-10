@@ -12,7 +12,7 @@ nav_order: 12
 
 ## The panel says it is not connected
 
-Check that the core is running (`sqiril-copilot`), then pair again: click the Sqiril icon in Chrome and paste the token from the control panel.
+Check that the core is running (`sqiril-copilot status`; start it with `sqiril-copilot start`), then open the control panel in Chrome: the extension pairs again by itself. If it was paired with another copy of Sqiril, press **Pair this Chrome** on the *Add the extension to Chrome* step of **Get started**, or use *Pair by hand instead* there.
 
 ## The Connect button seems to do nothing
 
@@ -28,7 +28,7 @@ It only acts on tabs it opened or tabs you pressed **Allow** on.
 
 ## It cannot find an agent
 
-Install Claude Code, Codex, Antigravity or OpenCode, open it once in a terminal and sign in, then press **Check again** in **Settings**.
+Install Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, open it once in a terminal and sign in, then press **Check again** in **Settings**. Or choose **Model API** in **Settings** and enter an address, key and model.
 
 ## Search does not find a note by meaning
 

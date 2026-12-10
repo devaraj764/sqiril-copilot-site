@@ -55,7 +55,7 @@ const showcase: Tab[] = [
     link: ['Watchers and reminders', 'user/watchers-and-schedules/'],
     lines: [{ k: 'user', t: 'Tell me when this flight drops below 400' }, { k: 'card', t: 'Watch this price, checked every few minutes?', b: ['Watch it', 'Cancel'] }, { k: 'rows', rows: [{ a: 'Flight LIS · below 400', b: 'checked a minute ago', tag: 'watching' }, { a: 'Check new invoices', b: 'every Monday', tag: 'reminder' }] }] },
   { id: 'test', icon: 'bug', tab: 'Test your app', hint: 'For developers', title: 'Your coding agent writes UI tests. Sqiril replays them.',
-    text: 'Connect Claude Code, Codex, Antigravity or OpenCode over MCP. They explore your app in Chrome and save tests as plain sentences in your project, which replay with no AI and report for CI.',
+    text: 'Connect Claude Code, Codex, Gemini CLI, Antigravity or OpenCode over MCP. They explore your app in Chrome and save tests as plain sentences in your project, which replay with no AI and report for CI.',
     bullets: ['Phone, tablet and desktop sizes, fake network errors, visual checks.', 'HTML report and JUnit XML. Exit code 1 on a failure.', 'Publish a guide and flows from your live site for Copilot users.'],
     link: ['Web testing', 'web-testing/'],
     lines: [{ k: 'code', t: '1. Go to http://localhost:5173\n2. Click button "Pay"\n3. Expect the text "Thank you"\n4. Expect no console errors' }, { k: 'rows', rows: [{ a: 'sqiril-copilot test', b: '12 passed · 0 failed · 8.4 s', tag: 'passed' }] }] },
@@ -79,7 +79,7 @@ const expect = [
 ];
 
 const stats = [
-  { n: '4', l: 'coding agents it works with', d: 'Claude Code, Codex, Antigravity, OpenCode' },
+  { n: '5', l: 'coding agents it works with', d: 'Claude Code, Codex, Gemini CLI, Antigravity, OpenCode' },
   { n: '24', l: 'services to connect', d: 'GitHub, Slack, Notion, Stripe and more' },
   { n: '0', l: 'API keys to buy', d: 'It uses your agent\'s own sign-in' },
   { n: '3', l: 'parts, all on your computer', d: 'Chrome extension, local core, control panel' },
@@ -129,7 +129,7 @@ const brainFacts = [
 const connectors = ['GitHub', 'GitLab', 'Slack', 'Notion', 'Linear', 'Asana', 'ClickUp', 'monday.com', 'Todoist', 'Airtable', 'HubSpot', 'Intercom', 'Stripe', 'SendGrid', 'Calendly', 'Typeform', 'Figma', 'Dropbox', 'Vercel', 'Cloudflare', 'Sentry', 'OpenAI', 'Anthropic', 'Hugging Face'];
 
 const agentsList = [
-  { n: 'Claude Code', d: 'Anthropic' }, { n: 'Codex', d: 'OpenAI' }, { n: 'Antigravity', d: 'Google' }, { n: 'OpenCode', d: 'Open source' },
+  { n: 'Claude Code', d: 'Anthropic' }, { n: 'Codex', d: 'OpenAI' }, { n: 'Gemini CLI', d: 'Google' }, { n: 'Antigravity', d: 'Google' }, { n: 'OpenCode', d: 'Open source' },
 ];
 
 const devPoints = [
@@ -141,7 +141,7 @@ const devPoints = [
 
 const faq = [
   { q: 'What gets installed?', a: 'Three parts, all on your computer: the Chrome extension (the chat in the side panel, which acts on the tabs you allow), the local core (runs the agent, the Brain and your flows, and listens on 127.0.0.1 only), and the control panel (Brain, site packs, connectors, files, settings and chats, on a page the core serves).' },
-  { q: 'Do I need an API key or a new subscription?', a: 'No. Sqiril uses a coding agent you already have (Claude Code, Codex, Antigravity or OpenCode) and that app\'s own sign-in. Connector keys are optional, only for services you choose to connect.' },
+  { q: 'Do I need an API key or a new subscription?', a: 'No. Sqiril uses a coding agent you already have (Claude Code, Codex, Gemini CLI, Antigravity or OpenCode) and that app\'s own sign-in. Connector keys are optional, only for services you choose to connect.' },
   { q: 'Can it see or type my passwords?', a: 'It never types passwords or payment details. When it reaches a sign-in page, a CAPTCHA or a paywall, it hands over to you and waits.' },
   { q: 'Where is my data kept?', a: 'In one local database in ~/.sqiril-copilot on your computer. The core listens on 127.0.0.1 only. Page content the task needs is sent to your coding agent, the same as when you use it directly.' },
   { q: 'Will it do something without asking?', a: 'Sending, buying, deleting, posting, attaching your files and every terminal command stop at a card first. Reminders never start a task: they wait for your click.' },

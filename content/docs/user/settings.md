@@ -10,11 +10,30 @@ nav_order: 10
 1. TOC
 {:toc}
 
-Open **Settings** in the left menu of the control panel. The page is short on purpose: the Copilot holds no AI keys, so there is no key, billing or model-depth setting here. Those belong to your coding agent.
+Open **Settings** in the left menu of the control panel. It has two tabs: **AI** (what does the thinking) and **General** (what it does on web pages, what it learns, and its memory).
 
-## Who should run Sqiril Copilot?
+## AI: how should it think?
 
-Pick one of four agents: **Claude Code**, **Codex**, **Antigravity** or **OpenCode**. Each row shows Installed or Not found. The default is Claude Code.
+Choose one of three ways to connect:
+
+- **A coding agent.** Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, already on this computer. It uses that agent's own sign-in and plan, so there is no API key. Each row shows Installed or Not found. The default is Claude Code.
+- **A model API.** OpenAI, OpenRouter, Groq, DeepSeek, Mistral or Google Gemini, with your own key. You choose any model the service offers.
+- **A model on this computer.** Ollama or LM Studio. Nothing leaves your machine and there is nothing to pay.
+
+### Model API and local models
+
+Choose **A model API** or **A model on this computer** to run Sqiril Copilot on a model you reach through an API instead of a coding agent. It works with anything that speaks the OpenAI chat format: OpenAI, OpenRouter, Groq, DeepSeek, Mistral, Google Gemini, or a model on your own computer with Ollama or LM Studio.
+
+1. Pick the service, or type its address. It must start with `https://`. Plain `http://` is accepted only for this computer, such as `http://localhost:11434/v1`.
+2. Paste the API key. It is kept on this computer, only ever sent to the address you set, and never shown again. Local models need no key.
+3. Type the model name, or press **Find models** to list what the service offers.
+
+Things to know:
+
+- The model must support **tool calling**. Small local models often click the wrong thing; larger ones do better.
+- Sqiril runs the loop itself and has no shell, file or web tools of its own for this agent. The approval prompts, secret-field checks and prompt-injection guards run in Sqiril, so they apply to any model.
+- You pay the service by the token. Page reads are large, so long tasks cost more than a simple chat. Older page reads are trimmed from the conversation to keep this down.
+- A run stops after 40 steps, and a single model reply times out after 3 minutes.
 
 Press **Save changes** to apply. **Discard** reverts, and **Close without saving** leaves the page. The change applies to your next message.
 
