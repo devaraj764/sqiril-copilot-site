@@ -27,7 +27,7 @@ const u = (p = '') => base + p;
             <div class="min-w-0 flex-1">
               <h2 class="font-semibold tracking-tight">{s.title}</h2>
               <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-              {s.cmd && <pre class="mt-3 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px]">{s.cmd}</pre>}
+              {s.cmds && s.cmds.map((c) => (<div class="mt-3"><p class="text-xs font-medium text-foreground">{c.label}</p><pre class="mt-1.5 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px]">{c.cmd}</pre></div>))}
             </div>
           </div>
         </li>
