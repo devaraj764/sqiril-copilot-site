@@ -4,7 +4,7 @@ export const REPO = 'https://github.com/devaraj764/SqirilCopilot';
 export const NPM = '@sqiril/copilot';
 export const REQUIREMENTS = [
   ['Chrome or Chromium', 'The extension is Chrome only, so your Google and other sign-ins keep working.'],
-  ['Nothing else to install first', 'The installer fetches Node.js for you if your computer does not have it. (Installing by hand with npm needs Node.js 24 or newer.)'],
+  ['Nothing else to install first', 'The installer fetches Node.js for you if your computer does not have it.'],
   ['A coding agent', 'Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, signed in once. Sqiril uses its sign-in; it never asks for an API key.'],
   ['Windows, macOS or Linux', '64-bit. About 130 MB more if you turn on Hybrid Brain.'],
 ];

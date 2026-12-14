@@ -21,15 +21,23 @@ Sqiril Copilot works in the Chrome you already use, so your sign-ins (Google inc
 ## What you need
 
 - Chrome or Chromium.
-- Node.js 24 or newer (`node --version`).
 - One coding agent installed and signed in: Claude Code, Codex, Gemini CLI, Antigravity or OpenCode. Sqiril uses that app's own sign-in or subscription.
 
 ## Install
 
+Mac or Linux (Terminal):
+
 ```sh
-npm install -g https://github.com/devaraj764/SqirilCopilot/releases/latest/download/sqiril-copilot.tgz
-sqiril-copilot start
+curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh
 ```
+
+Windows (PowerShell):
+
+```powershell
+irm https://devaraj764.github.io/sqiril-copilot-site/install.ps1 | iex
+```
+
+The installer fetches Node.js for you if your computer does not have it, downloads Sqiril Copilot (about 1 MB), sets up the `sqiril-copilot` command and starts it. To start it again later, run `sqiril-copilot start`.
 
 `start` runs it in the background and gives the terminal back. The first start opens the control panel on the **Get started** guide (in Chrome when it is installed, otherwise in your default browser), and copies the extension to `~/.sqiril-copilot/extension`. The guide walks through the extension, choosing your coding agent, the Brain and optional connections.
 

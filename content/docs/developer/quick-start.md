@@ -14,10 +14,11 @@ From nothing to a committed, passing test.
 
 ## 1. Install and pair
 
-Sqiril Copilot needs Node.js 24 or newer and Chrome.
+Sqiril Copilot needs Chrome. The installer adds everything else, including Node.js.
 
 ```sh
-npm install -g https://github.com/devaraj764/SqirilCopilot/releases/latest/download/sqiril-copilot.tgz
+curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh        # Mac or Linux
+irm https://devaraj764.github.io/sqiril-copilot-site/install.ps1 | iex           # Windows (PowerShell)
 sqiril-copilot
 ```
 
