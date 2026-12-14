@@ -32,7 +32,7 @@ Install Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, open it once in
 
 ## Search does not find a note by meaning
 
-Hybrid Brain is optional. Install it in **Settings › Hybrid Brain**. After turning it on, items are indexed in the background; the card shows **Indexing…** until it finishes.
+Hybrid Brain is optional. Install it on the **Memory** page, in the Hybrid Brain card. After turning it on, items are indexed in the background; the card shows **Indexing…** until it finishes.
 
 ## Hybrid Brain's first search is slow
 

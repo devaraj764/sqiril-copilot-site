@@ -15,7 +15,7 @@ Sqiril Copilot works in the Chrome you already use, so your sign-ins (Google inc
 | Part | What it is |
 |---|---|
 | **Core** | A local program that runs the agent, remembers things and talks to Chrome. It listens on `127.0.0.1` only. |
-| **Control panel** | A web page the core serves, for the Brain, site packs, connectors, settings and chats. |
+| **Control panel** | A web page the core serves, for the Brain, memory, reminders, site packs, connectors, models and settings. |
 | **Chrome extension** | The chat side panel, and the bridge that acts on your tabs. |
 
 ## What you need

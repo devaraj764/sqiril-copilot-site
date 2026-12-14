@@ -17,6 +17,7 @@ const groups: Group[] = [
       { t: 'Your real Chrome', d: 'There is no separate browser. The Copilot drives the Chrome you already use, so Google and every other sign-in already works. Chrome refuses Google sign-in inside embedded browsers, which is why this is built on an extension.' },
       { t: 'Ask in plain words', d: 'Open the side panel and type what you want. Every action appears in the chat as it happens, and you can type a correction or press Stop at any time.', use: '"Find the cheapest direct flight to Lisbon on the 14th."' },
       { t: 'Only the tabs you allow', d: 'The extension acts only on tabs it opened or tabs you pressed Allow on. Your other tabs stay invisible to it.' },
+      { t: 'You always know who has the tab', d: 'While it works, the tab gets a glowing border in the Sqiril orange and a bar with Pause and Take over. Pause holds it before its next step, and Take over also brings the tab to the front. When it needs an answer the animation stops and the bar says so; when it is done the tab is handed back and the border goes away. The chat shows every tab it controls, and you can release any of them.' },
       { t: 'Asks before anything that matters', d: 'Running terminal commands, attaching files, buying, sending and deleting stop at a card that says what will happen. Nothing goes out until you approve.' },
       { t: 'Attaches your files', d: 'Keep files such as your résumé in My files, each with a note. The Copilot sees names and notes only, never contents, and attaches one only after you approve.' },
       { t: 'Reminders and watchers', d: 'Ask it to remind you about something regularly, or to watch a page and tell you when a price drops or the page changes. Reminders never start a task by themselves; you start them with one click.' },
@@ -106,7 +107,7 @@ const groups: Group[] = [
   {
     id: 'control', icon: 'shield', title: 'Control, privacy and upkeep', lead: 'What you can see, limit and take with you.',
     items: [
-      { t: 'Approvals you can remember', d: 'Commands, purchases, sends and deletes stop at a card. You can allow once or remember a rule for safe commands. Some commands always ask.' },
+      { t: 'Approvals you can remember', d: 'Sends, posts, deletes and file uploads stop at a card. Answer Allow once, Allow for this session or Always allow, and it stops asking about that on that site. A Permissions tab in each site pack lists them, and you can switch any back to Ask, or tell the Copilot to. Paying always asks, every time, and cannot be switched off. Some commands always ask too.' },
       { t: 'Activity log', d: 'A running list of what the Copilot did in the browser: pages opened, clicks, typing, commands and saves.' },
       { t: 'Usage and cost', d: 'Tokens and cost per day, kept on your computer, so a subscription or an API plan holds no surprises.' },
       { t: 'Export and import', d: 'Move your Brain, with saved pages, notes and the memory graph, to another computer as one file.' },

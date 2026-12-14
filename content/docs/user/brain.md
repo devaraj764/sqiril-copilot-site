@@ -22,6 +22,19 @@ The Brain is what the Copilot remembers, kept on your computer in `~/.sqiril-cop
 
 You can tell it things directly (*remember that I prefer short bullet points*), pin a fact so it is always kept in mind, and edit or delete anything in the **Brain** page of the control panel. It also learns in the background from finished tasks, and shows what it learned so you can correct it.
 
+## The Brain page
+
+The page shows what you most likely want to look at, in four tabs, each with a plain description under its title:
+
+- **People & things**: who and what it has learned about. Open one to see everything linked to it.
+- **Past tasks**: a one-line note of what each finished task did.
+- **Documents**: reports, lists and files it wrote or you added.
+- **Websites**: what it has learned about each site.
+
+The detailed lists, **Facts** (every relation as one sentence) and **Trigger words** (the keywords), are under **More**. Most people never need them. A search box at the top searches everything at once.
+
+Reminders and watchers are on their own page, and the memory switches are on the **Memory** page (see below).
+
 ## The archive
 
 Earlier tasks, saved pages, documents and data are stored as items you can search. Search matches the words you type (SQLite full-text search). Turn on [Hybrid Brain](#hybrid-brain) to match by meaning too.
@@ -32,9 +45,18 @@ Memory is **not** looked up for every message. A task like "open YouTube" or "we
 
 If a task needs memory but sounds general, the Copilot can still search the Brain itself with its `search_knowledge` tool.
 
+## Memory settings
+
+Open **Memory** in the control panel's Knowledge group.
+
+- **Learn from my chats and tasks**: on by default. It picks up the people, places and preferences you mention, notes how websites work after a task goes well, and summarizes saved pages. It reads only your messages and the Copilot's own steps, never page text, and skips passwords and payment details.
+- **Save pages the Copilot reads while researching**: keeps the last few pages read after a task. Search results, sign-in, account, payment and bank pages are skipped. Off by default.
+- **Tidy up memory** merges duplicates and tidies the graph. **Delete everything** empties the Brain after a confirmation.
+- The **Hybrid Brain** card, described next.
+
 ## Hybrid Brain
 
-Hybrid Brain adds search by meaning to the Brain's archive. Without it, searching "cheap places to eat" will not find a note that says "budget restaurants"; with it, it will. It is **optional and off until you install it** from **Settings › Hybrid Brain**.
+Hybrid Brain adds search by meaning to the Brain's archive. Without it, searching "cheap places to eat" will not find a note that says "budget restaurants"; with it, it will. It is **optional and off until you install it** from the **Memory** page.
 
 ### How it works
 

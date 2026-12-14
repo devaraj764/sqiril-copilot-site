@@ -52,8 +52,10 @@ It also stops when it needs you:
 ## The buttons
 
 - **Allow once**: yes, this time.
-- **Always allow `<command>`**: yes, and remember it. Only on terminal commands that can safely be remembered.
-- **Allow all this session**: yes, and stop asking about terminal commands until you quit the Copilot. It is kept in memory only.
+- **Allow for this session**: yes, and stop asking about this kind of action on this site until you quit the Copilot. It is kept in memory only.
+- **Always allow**: yes, and remember it. You can switch it back any time (see [Permissions](#permissions) below).
+- **Always allow `<command>`**: the same for a terminal command that can safely be remembered.
+- **Allow all this session**: for terminal commands, stop asking until you quit the Copilot.
 - **Deny**: no.
 
 If you do not answer within five minutes, the request expires and nothing runs. Stopping a task denies anything still waiting. Your answer is shown on the card afterwards (Allowed once, Always allowed, Denied, No answer: not run).
@@ -67,10 +69,20 @@ Only the General mode can run terminal commands, and every one asks first. The c
 - Programs that can run or delete anything (shells, `sudo`, `curl`, `rm`, `python`, `node`, `ssh`, and many more on Linux, Windows and macOS) can never be remembered.
 - **Risky commands always ask**, even after "Allow all this session". The card turns red and says "This looks risky, so it can't be remembered." Examples are recursive deletes, force pushes, `git reset --hard`, reading key folders such as `.ssh`, and piping a download into a shell.
 
-Remembered permissions are stored in your local settings, up to 200 of them. There is no screen yet for viewing or removing them one by one.
+Remembered commands are stored in your local settings, up to 200 of them.
 
 {: .warning }
 "Allow all this session" skips the question for every command that is not risky. Use "Allow once" if you are not sure.
+
+## Permissions
+
+You should not have to answer the same question every time. A card can be answered with **Allow for this session** (until you close the Copilot) or **Always allow**, and the Copilot then stops asking about that kind of action on that site.
+
+- **Where to see and change them.** Open **Site packs**, pick a site and choose its **Permissions** tab. Each kind of action has a choice of *Ask*, *This session* or *Always*. Switch one back to **Ask** and it asks again. You can also just tell the Copilot in the chat, for example "ask me before sending anything on gmail.com", and it changes the setting for you after you approve.
+- **The kinds.** Send something, post publicly, delete or cancel, attach your files, and other actions it asks about, each for one site. Reading from, or changing data in, a connected service, for one connector. Looking up a site's public API, watching pages and setting reminders, everywhere.
+- **Spending money is never grantable.** Paying, buying, subscribing and donating ask every time, whatever is switched on. There is no "always" or "this session" for it, and the Permissions tab shows it as *Always asks*.
+- **Passwords and card details are still yours.** Typing into a password or card field is refused in code, whatever is allowed.
+- Anything not on the list still asks every time.
 
 ## What it will not do on its own
 

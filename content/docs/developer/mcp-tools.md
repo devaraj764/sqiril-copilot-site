@@ -45,6 +45,7 @@ Every call is shown in the Copilot's activity. Anything that buys, sends, posts 
 | `type` | Type into a field by id (replaces its content). `submit: true` presses Enter after. On a dropdown it picks the option |
 | `select_option` | Choose an option in a dropdown or combobox by its visible text |
 | `fill_form` | Fill several fields in one call, and optionally press a submit button |
+| `do_steps` | Run up to 15 actions in order in one call (navigate, click, type, press_key, select_option, fill_form, scroll, back, wait). Stops at the first failure or a declined approval, asks for approval on each risky step as usual, and returns one page read at the end |
 | `scroll` | Scroll the page, or the panel that contains an element |
 | `click_at` | Real mouse click at page coordinates, for canvas apps and cells with no id. Supports double and right click |
 | `press_key` | Press real keys or combinations on whatever has focus (`Enter`, `Ctrl+A`, `Down Down Enter`) |
@@ -102,7 +103,7 @@ An agent that connects over MCP does not get these, and a call to one is refused
 - Other tabs: `read_tabs`.
 - Schedules and watchers: `schedule_task`, `watch_page`.
 - Flow run bookkeeping: `flow_progress`, `flow_report`.
-- Connectors: `list_connectors`, `connector_guide`, `connect_service`, `api_request`.
+- Connectors: `find_api`, `list_connectors`, `connector_guide`, `connect_service`, `api_request`. `find_api` looks for a better way in before a task is done through a site's pages (see [Connectors](../user/connectors.html#before-it-uses-a-website)); it is not offered to coding agents on the dev server.
 - The terminal: `run_command`.
 
 The core's own Copilot can use them. See the [User guide]({% link user/index.md %}).

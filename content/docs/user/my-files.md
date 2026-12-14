@@ -14,7 +14,7 @@ nav_order: 6
 
 ## Add files
 
-Open **My files** in the Knowledge group of the control panel and press **Add files**. You can also use `/files add` in the chat, the paperclip in the chat box, or drop a file on the chat.
+Open **My files** in the Knowledge group of the control panel and press **Add files**. You can also use `/files add` in the chat. The paperclip in the chat box is different: it attaches a file to one message (see [Attach files to a message]({% link user/copilot.md %}#attach-files-to-a-message)) and does not add it here.
 
 Each file is copied into the Copilot's own folder, `my-files`, inside your data folder (see [Backup, updates and problem reports]({% link user/backup-and-share.md %})). The original stays where it was. There is a 25 MB limit per file and room for 100 files.
 
@@ -27,7 +27,44 @@ Every file has two boxes:
 
 Fill both in. The Copilot chooses between files using these two boxes, so a clear note helps. Changes save when you click out of a box.
 
-Each row also has **Show in folder** and **Remove**. If the stored file has gone missing, the row says so; remove it and add it again.
+## Look inside a file
+
+Click a file's name, or the eye button, to open it on its own page, with a **Files** button at the top to go back. The same page opens when you click a file card in the chat. Below your files, **From your chats** lists the files you attached to messages and the ones the Copilot made, so you can find them later.
+
+| File | What you see |
+|---|---|
+| Pictures (PNG, JPG, GIF, WebP, SVG...) | The picture on a checkerboard, so transparent parts show. Click it, or press **Actual size**, to zoom. |
+| PDF | Chrome's own PDF viewer, with its page controls and search. |
+| CSV and TSV | A table with a sticky header, row numbers, numbers aligned to the right, a search box, and click-to-sort columns. Turn off **First row is the header** if yours has none. The first 20,000 rows are read and 300 shown at a time. |
+| Markdown | The formatted page, with a **Source** tab. |
+| JSON | Indented and coloured, with line numbers. |
+| Text and code (TXT, LOG, HTML, XML, YAML, Python, JavaScript and more) | Plain text with line numbers and a switch to wrap long lines. |
+| Word | A white page with headings, bold and italic text, lists and tables. |
+| Excel | Each sheet drawn like Excel: column letters and row numbers, dates, currency and percentages as Excel formats them, fills, bold and coloured text, borders, merged cells and column widths. Click a cell to read it, with its formula, in the bar above the sheet. Tabs at the bottom switch sheets, and **Table** switches to a sortable, searchable table. Formulas show the value Excel saved; they are not recalculated. |
+| PowerPoint | Each slide as a card with its title, bullets and notes. |
+| Anything else | A card with a **Download** button. |
+
+Word, Excel and PowerPoint files are a reading view: pictures, charts and exact layout are not drawn, so use **Download** to see the real file.
+
+The copy and download buttons are at the top of the viewer. Nothing in a file is changed or sent anywhere by looking at it.
+
+## Editing a file
+
+Flip the **View | Edit** switch at the top of the viewer to **Edit**, change what you want and press **Save**. Flip back to **View** to leave without saving. The first version of the file is always kept next to it, so nothing is lost.
+
+| File | How you edit it |
+| --- | --- |
+| Text, Markdown, CSV, JSON and code | Type in the text box. |
+| Word | Click any paragraph, heading or table cell and type. Fonts, pictures and layout stay as they were. |
+| PowerPoint | Click a slide title or bullet and type. Notes are read-only. |
+| Excel | Select a cell and just start typing, or double-click it, or press Enter or F2, or click the bar above the sheet and type there. A box opens over the cell. Enter saves and moves down, Tab saves and moves right, Alt+Enter adds a line break, and Escape cancels. Arrow keys move around, and Ctrl+Z undoes and Ctrl+Shift+Z redoes (the Undo and Redo buttons do the same), and Delete clears the selected cells. A value starting with `=` becomes a formula. The viewer works the answer out as you type, so `=SUM(B2:B9)` shows its total straight away and cells that read a changed cell update too. It knows the everyday functions (SUM, AVERAGE, MIN, MAX, COUNT, COUNTIF, SUMIF, IF, IFERROR, AND, OR, ROUND, ABS, LEN, UPPER, LOWER, LEFT, RIGHT, MID and a few more) but not formulas that read other sheets; those keep the value Excel saved. The cell keeps its look, and Excel recalculates the sheet when you open the file. |
+| PDF, pictures and anything else | Not editable here. Ask the Copilot to make a new version instead. |
+
+Edited cells and paragraphs are outlined until you save. If a paragraph holds tabs or line breaks, it stays read-only so it can never be matched to the wrong text. If a change cannot be found in the file when you save, the others are still saved and the page tells you which one was left out.
+
+In the Excel view you can also select cells (click, drag or shift-click) and **Copy** them, sort a column **A→Z** or **Z→A**, show **Matching rows** for what you typed in Find, drag a column letter's edge to resize it, and download the sheet as **CSV**. Sorting, filtering and resizing only change what you see, not the file.
+
+Each row also has **Preview**, **Show in folder** and **Remove**. If the stored file has gone missing, the row says so; remove it and add it again.
 
 ## What the Copilot sees
 

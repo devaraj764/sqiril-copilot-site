@@ -38,7 +38,7 @@ Choose Every 15 minutes, Hourly, Every 6 hours or Daily. The default is hourly. 
 
 ### Manage them
 
-On the Brain page you can change how often, press **Check now**, or remove one. Each row shows what it waits for, the site, the current number if it is a price watcher, and when it last checked.
+On the **Reminders & watchers** page you can change how often, press **Check now**, or remove one. Each row shows what it waits for, the site, the current number if it is a price watcher, and when it last checked.
 
 ### Limits
 
@@ -59,7 +59,7 @@ In the chat: `/remind daily check the price on https://example.com/item`. Use ho
 
 You get a Chrome notification titled "Reminder" with the task text, and the side panel shows a **Run** button. Clicking Run starts the Copilot on it. **It never runs by itself**, because the Copilot works in the tab you are looking at. If you ignore it, nothing happens. After you run or dismiss it, the next one is set from that moment.
 
-On the Brain page you can change the frequency, press Run now, or delete a reminder. You can have up to 20.
+On the **Reminders & watchers** page you can change the frequency, press Run now, or delete a reminder. You can have up to 20.
 
 {: .note }
 Use a watcher when you only need to know that something changed. Use a reminder when you want to do a task again.

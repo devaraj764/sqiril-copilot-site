@@ -10,9 +10,9 @@ nav_order: 10
 1. TOC
 {:toc}
 
-Open **Settings** in the left menu of the control panel. It has two tabs: **AI** (what does the thinking) and **General** (what it does on web pages, what it learns, and its memory).
+Two pages of the control panel hold the settings. **Models & agents** (System group) chooses what does the thinking. **Settings** has a few switches for what the Copilot does on web pages. Memory has its own page: see [The Brain]({% link user/brain.md %}#memory-settings).
 
-## AI: how should it think?
+## Models & agents: how should it think?
 
 Choose one of three ways to connect:
 
@@ -45,31 +45,20 @@ The model is not chosen on this page. In the chat's side panel, the box next to 
 
 You can also switch the agent from that panel, in the menu titled "AI model". **Set up agents...** opens Settings.
 
-## On web pages
+## On web pages (the Settings page)
 
-Three switches. They save the moment you flip them. All three are on by default.
+Two switches. They save the moment you flip them. Both are on by default.
 
 - **Selection bar**: select text on any page to Ask, Explain, Summarize, Translate or Fact-check it in a small card, or send it to the chat. Also in the right-click menu.
 - **Use flows websites publish**: when the Copilot works on a site that publishes a guide and flows for Sqiril (at `/.well-known/sqiril.json`), it reads it, at most once a day and without your cookies. Its flows show up under `/flows`, and you choose which to add.
-- **Learn from tasks**: after a task, remember what you told it and how websites work, and save flows and shortcuts for next time.
 
-## Memory and the Brain
+## Memory and Hybrid Brain
 
-The Brain page has a **Memory settings** tab:
-
-- **Learn from my chats and tasks**: the same switch as "Learn from tasks". On by default. It reads only your messages and the Copilot's own steps, never page text, and skips passwords and payment details.
-- **Save pages Sqiril Copilot reads while researching**: keeps the last few pages read after a task. Search results, sign-in, account, payment and bank pages are skipped. Off by default.
-- **Tidy up memory** and **Delete everything**.
-
-See [The Brain]({% link user/brain.md %}).
-
-## Hybrid Brain
-
-Settings and Memory settings both show the Hybrid Brain card. It adds search by meaning, runs on your computer and is off by default. You can choose the model and when it unloads from memory: after 1, 5 (the default), 15, 30 or 60 idle minutes, or Always loaded. See [Hybrid Brain]({% link user/brain.md %}#hybrid-brain).
+These moved to the **Memory** page: the learning switches, saving researched pages, tidying up, deleting everything, and the Hybrid Brain card with its model and unload time. See [The Brain]({% link user/brain.md %}#memory-settings).
 
 ## Always your call
 
-A note on the page says the Copilot asks for your approval before purchases, sending messages, posting or deleting, and that this cannot be turned off. See [Safety, privacy and approvals]({% link user/safety.md %}).
+A note on the Settings page says the Copilot asks for your approval before purchases, sending messages, posting or deleting, and that this cannot be turned off. See [Safety, privacy and approvals]({% link user/safety.md %}).
 
 ## Settings the page does not show
 
