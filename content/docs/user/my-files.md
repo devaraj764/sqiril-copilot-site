@@ -82,9 +82,11 @@ If the stored file has gone missing, the row says so; delete it and add it again
 
 ## Convert a file
 
-Open a PDF, Word, Markdown or text file and press **Convert**. Choose Word, Markdown, plain text or a web page. Sqiril makes a new file in its own folder and opens it, so you can edit it or press **Download**. The original is not changed.
+Open a PDF, Word, Markdown or text file and press **Convert**. Choose Word, PDF, Markdown, plain text or a web page. Sqiril makes a new file in its own folder and opens it, so you can edit it or press **Download**. The original is not changed.
 
 A PDF has no real paragraphs, only text placed on a page. Sqiril rebuilds them from the size and position of the text: larger text becomes a heading, bullets and numbers become lists, and lines that follow closely are joined. Tables, columns and pictures are not rebuilt, so check the result. A scanned PDF (pictures of pages) has no text to take out, and reading it needs OCR, which is not built in.
+
+You can also ask in the chat, for example "turn this PDF into Word". The Copilot converts it the same way and shows the new file as a card. A PDF made this way is plain and meant for reading or printing: headings, lists and text, but not the fonts, pictures or layout of the original.
 
 ## What the Copilot sees
 
