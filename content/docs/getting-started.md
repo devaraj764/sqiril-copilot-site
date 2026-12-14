@@ -27,7 +27,7 @@ Sqiril Copilot works in the Chrome you already use, so your sign-ins (Google inc
 ## Install
 
 ```sh
-npm install -g @sqiril/copilot@beta
+npm install -g https://github.com/devaraj764/SqirilCopilot/releases/latest/download/sqiril-copilot.tgz
 sqiril-copilot start
 ```
 

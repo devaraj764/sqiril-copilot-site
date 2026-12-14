@@ -37,7 +37,7 @@ Import adds to what you already have, skips rows it cannot read, and accepts onl
 
 ## Updates
 
-When you open the control panel, the Copilot asks npm which version is newest (it fetches only the version number) and asks again every 12 hours while the panel stays open. If a newer one exists, **Updates & data** in the side menu shows a **New** badge. **Check now** asks npm for the latest version at any time. It shows "You have the latest version" or "Version X is available". The Copilot cannot replace itself while it runs, so when an update is available it shows a command to copy. The command depends on how you installed it. If you used the one-line installer, it is the same installer command again, which keeps your data and settings. If you installed with npm by hand, it is `npm install -g @sqiril/copilot@beta`. Run it, then run `sqiril-copilot restart` and reload the extension in `chrome://extensions`.
+When you open the control panel, the Copilot asks GitHub which release is newest (it fetches only the version number) and asks again every 12 hours while the panel stays open. If a newer one exists, **Updates & data** in the side menu shows a **New** badge. **Check now** asks GitHub for the latest version at any time. It shows "You have the latest version" or "Version X is available". The Copilot cannot replace itself while it runs, so when an update is available it shows a command to copy. The command depends on how you installed it. If you used the one-line installer, it is the same installer command again, which keeps your data and settings. If you installed with npm by hand, it is `npm install -g @sqiril/copilot@beta`. Run it, then run `sqiril-copilot restart` and reload the extension in `chrome://extensions`.
 
 ## Problem reports
 
