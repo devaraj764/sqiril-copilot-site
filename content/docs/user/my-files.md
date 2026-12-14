@@ -80,6 +80,12 @@ In the Excel view you can also select cells (click, drag or shift-click) and **C
 
 If the stored file has gone missing, the row says so; delete it and add it again.
 
+## Convert a file
+
+Open a PDF, Word, Markdown or text file and press **Convert**. Choose Word, Markdown, plain text or a web page. Sqiril makes a new file in its own folder and opens it, so you can edit it or press **Download**. The original is not changed.
+
+A PDF has no real paragraphs, only text placed on a page. Sqiril rebuilds them from the size and position of the text: larger text becomes a heading, bullets and numbers become lists, and lines that follow closely are joined. Tables, columns and pictures are not rebuilt, so check the result. A scanned PDF (pictures of pages) has no text to take out, and reading it needs OCR, which is not built in.
+
 ## What the Copilot sees
 
 The Copilot sees only the name, the note and the file name. It does not see what is inside. Text files (such as .txt, .md, .csv, .json) are also kept as Brain documents, so their text is searchable and readable by the Copilot; the row says "also a Brain document". PDFs, Word files and images stay files only.
