@@ -115,12 +115,22 @@ const nav = [
         const open = menuPanel?.classList.toggle('hidden') === false;
         menuBtn.setAttribute('aria-expanded', String(open));
       });
+      // Copy buttons on command boxes.
+      document.addEventListener('click', async (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-cmd]');
+        if (!b) return;
+        const label = b.querySelector('span');
+        try { await navigator.clipboard.writeText(b.dataset.copyCmd || ''); if (label) label.textContent = 'Copied'; }
+        catch { if (label) label.textContent = 'Press Ctrl+C'; const pre = b.parentElement?.querySelector('pre'); if (pre) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s?.removeAllRanges(); s?.addRange(r); } }
+        setTimeout(() => { if (label) label.textContent = 'Copy'; }, 1800);
+      });
       // Point every "download for your system" button at this visitor's system.
       const ua = navigator.userAgent;
       const os = /Mac|iPhone|iPad/.test(ua) ? 'mac' : /Win/.test(ua) ? 'windows' : /Linux|X11|CrOS/.test(ua) ? 'linux' : null;
       if (os) {
         root.dataset.os = os;
         document.querySelectorAll<HTMLElement>('[data-for-os]').forEach((el) => { el.hidden = el.dataset.forOs !== os; });
+        document.querySelectorAll<HTMLElement>('[data-not-os]').forEach((el) => { el.hidden = el.dataset.notOs === os; });
         document.querySelectorAll<HTMLElement>('[data-os-card]').forEach((el) => { if (el.dataset.osCard === os) el.dataset.current = ''; });
       }
       // Subtle scroll-triggered section reveal.

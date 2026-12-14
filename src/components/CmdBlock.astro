@@ -1,0 +1,9 @@
+---
+// A command to copy: the text in a box with a Copy button at the end (the button works from Site.astro's script).
+import Icon from './Icon.astro';
+const { cmd, class: cls = '', ...rest } = Astro.props;
+---
+<div class:list={['relative text-left', cls]} data-cmdblock {...rest}>
+  <pre class="overflow-x-auto rounded-xl border border-border bg-muted/50 py-3 pl-4 pr-24 font-mono text-[13px] leading-relaxed">{cmd}</pre>
+  <button type="button" data-copy-cmd={cmd} aria-label="Copy this command" class="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium shadow-xs transition hover:bg-muted"><Icon name="copy" class="size-3.5" /><span>Copy</span></button>
+</div>

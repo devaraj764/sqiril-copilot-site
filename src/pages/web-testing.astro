@@ -3,6 +3,7 @@
 // core/lib/project.js folder layout). Keep them in step with the developer guide (content/docs/developer).
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
+import CmdBlock from '../components/CmdBlock.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
@@ -94,22 +95,22 @@ const ways = [
         <p class="text-sm font-medium text-primary">In your project</p>
         <h2 class="mt-2 text-3xl font-semibold tracking-tight">One folder, committed with your code</h2>
         <p class="mt-3 text-muted-foreground">Everything Sqiril knows about your app lives in a <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]">.sqiril</code> folder next to your code, so it is reviewed and versioned like the rest.</p>
-        <pre class="mt-5 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px] leading-relaxed">.sqiril/
+        <CmdBlock class="mt-5" cmd={`.sqiril/
   site.json      which pages this is for
   GUIDE.md       how your app works
   flows/*.md     tasks, such as login
   tests/*.md     the tests
-  tests/__screens__/   saved pictures</pre>
+  tests/__screens__/   saved pictures`} />
       </div>
       <div>
         <p class="text-sm font-medium text-primary">On the command line</p>
         <h2 class="mt-2 text-3xl font-semibold tracking-tight">Made for CI</h2>
         <p class="mt-3 text-muted-foreground">Start the core, keep Chrome open with the extension paired, and run:</p>
-        <pre class="mt-5 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px] leading-relaxed">sqiril-copilot test
+        <CmdBlock class="mt-5" cmd={`sqiril-copilot test
 sqiril-copilot test --report=report.html --junit=junit.xml
 sqiril-copilot test --update-screens
 sqiril-copilot test host=localhost:5173
-sqiril-copilot test --publish=public</pre>
+sqiril-copilot test --publish=public`} />
         <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
           <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /> The HTML report shows every step and, for a failure, a screenshot, the last requests and the console.</li>
           <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /> Strict by default: a reworded label fails instead of passing by guesswork. <span class="font-mono text-xs">--lenient</span> allows it.</li>

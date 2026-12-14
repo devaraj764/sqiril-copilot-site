@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
+import CmdBlock from '../components/CmdBlock.astro';
 import { VERSION, REQUIREMENTS, STEPS, KEEP, FIRST } from '../data/site.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -27,7 +28,7 @@ const u = (p = '') => base + p;
             <div class="min-w-0 flex-1">
               <h2 class="font-semibold tracking-tight">{s.title}</h2>
               <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-              {s.cmds && s.cmds.map((c) => (<div class="mt-3"><p class="text-xs font-medium text-foreground">{c.label}</p><pre class="mt-1.5 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px]">{c.cmd}</pre></div>))}
+              {s.cmds && s.cmds.map((c) => (<div class="mt-3"><p class="text-xs font-medium text-foreground">{c.label}</p><CmdBlock cmd={c.cmd} class="mt-1.5" /></div>))}
             </div>
           </div>
         </li>
@@ -45,7 +46,7 @@ const u = (p = '') => base + p;
       {KEEP.map((k) => (
         <div class="rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
           <h3 class="font-semibold tracking-tight">{k.t}</h3>
-          <pre class="mt-3 overflow-x-auto rounded-xl border border-border bg-muted/50 px-4 py-3 font-mono text-[13px]">{k.cmd}</pre>
+          <CmdBlock cmd={k.cmd} class="mt-3" />
           <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{k.d}</p>
         </div>
       ))}
