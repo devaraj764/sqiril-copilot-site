@@ -17,7 +17,7 @@ From nothing to a committed, passing test.
 Sqiril Copilot needs Node.js 24 or newer and Chrome.
 
 ```sh
-npm install -g sqiril-copilot
+npm install -g @sqiril/copilot@beta
 sqiril-copilot
 ```
 
