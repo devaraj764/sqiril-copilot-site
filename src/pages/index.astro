@@ -92,10 +92,16 @@ const stats = [
 ];
 
 const why = [
-  { icon: 'monitor', t: 'Any computer', d: 'Windows, macOS and Linux, wherever Chrome and your coding agent run. One command installs it.' },
   { icon: 'lock', t: 'Your data stays home', d: 'Your memory, files and flows live in a folder on your computer. Page content a task needs goes only to your own coding agent.' },
+  { icon: 'monitor', t: 'Any computer', d: 'Windows, macOS and Linux, wherever Chrome and your coding agent run. One command installs it.' },
   { icon: 'terminal', t: 'Your AI, your choice', d: 'Use Claude Code, Codex, Gemini CLI, Antigravity or OpenCode with the sign-in you already have. No new subscription or API key.' },
   { icon: 'layers', t: 'It learns your sites', d: 'It works only in the tabs you allow, not your whole screen. What works once becomes a flow, and it remembers what matters to you.' },
+];
+
+const privacy = [
+  { icon: 'lock', t: 'Stays on your computer', hl: true, items: ['Your memory, files, flows, and connector keys, in one folder: ~/.sqiril-copilot', 'The control panel listens on 127.0.0.1 only, so nothing outside your computer can reach it', 'Hybrid Brain search runs offline, after a one-time 34 MB model download', 'It never types your passwords or payment details'] },
+  { icon: 'terminal', t: 'Goes to your coding agent', items: ['Only the page content a task needs, to the agent you chose and signed in to', 'It uses that app\'s own sign-in, so there is no API key for us to hold', 'You can read each step in the chat as it happens, and press Stop'] },
+  { icon: 'shield', t: 'Never goes anywhere else', items: ['No Sqiril account and no cloud copy of your work', 'No usage tracking or analytics in the app', 'The only thing it checks online is whether a new version exists (GitHub)', 'Reports go only when you press "Report on GitHub", and you read them first'] },
 ];
 
 const journey = [
@@ -156,6 +162,7 @@ const faq = [
   { q: 'What gets installed?', a: 'Three parts, all on your computer: the Chrome extension (the chat in the side panel, which acts on the tabs you allow), the local core (runs the agent, the Brain and your flows, and listens on 127.0.0.1 only), and the control panel (Brain, site packs, connectors, files, settings and chats, on a page the core serves).' },
   { q: 'Do I need an API key or a new subscription?', a: 'No. Sqiril uses a coding agent you already have (Claude Code, Codex, Gemini CLI, Antigravity or OpenCode) and that app\'s own sign-in. Connector keys are optional, only for services you choose to connect.' },
   { q: 'Can it see or type my passwords?', a: 'It never types passwords or payment details. When it reaches a sign-in page, a CAPTCHA or a paywall, it hands over to you and waits.' },
+  { q: 'Does it track me or send usage data?', a: 'No. The app has no analytics and no account. Its only automatic online check is whether a new version is out, which asks GitHub. This website counts page visits with a cookie-free counter, and the app never contacts it.' },
   { q: 'Where is my data kept?', a: 'In one local database in ~/.sqiril-copilot on your computer. The core listens on 127.0.0.1 only. Page content the task needs is sent to your coding agent, the same as when you use it directly.' },
   { q: 'Will it do something without asking?', a: 'Sending, buying, deleting, posting, attaching your files and every terminal command stop at a card first. Reminders never start a task: they wait for your click.' },
   { q: 'Which browsers and systems?', a: 'Chrome or Chromium on Windows, macOS or Linux, 64-bit. It works in the Chrome you already use, so your sign-ins keep working.' },
@@ -173,14 +180,14 @@ const faq = [
       <div class="mx-auto max-w-4xl text-center">
         <a href={u('install/')} class="glass-pill group inline-flex items-center gap-2 rounded-full border border-border/80 py-1 pl-1.5 pr-3.5 text-xs font-medium text-muted-foreground shadow-xs transition-all hover:border-primary/40 hover:text-foreground">
           <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">v{VERSION}</span>
-          <span>Beta · Chrome on Linux, macOS &amp; Windows</span>
+          <span>Beta · Private by design · Linux, macOS &amp; Windows</span>
           <Icon name="arrow" class="size-3 transition-transform group-hover:translate-x-0.5" />
         </a>
         <h1 class="mt-6 text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-[4.25rem] sm:leading-[1.02]">
-          Your AI does <span class="font-serif font-normal italic text-gradient">the work</span> in your own Chrome, on <span class="font-serif font-normal italic text-gradient">any computer.</span>
+          An AI that does <span class="font-serif font-normal italic text-gradient">the work</span> in your own Chrome. And keeps your data <span class="font-serif font-normal italic text-gradient">at home.</span>
         </h1>
         <p class="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs, remembers what matters on your own computer, and <span class="font-medium text-foreground">asks before it sends, buys or deletes anything.</span> It works on Windows, macOS and Linux, with the coding agent you already use.
+          Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs. <span class="font-medium text-foreground">Your memory, files and passwords stay on your computer</span>, there is no account to make, and it asks before it sends, buys or deletes anything. Free and open source, on Windows, macOS and Linux.
         </p>
         <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Install Sqiril Copilot</a>
@@ -269,6 +276,25 @@ const faq = [
           <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{w.d}</p>
         </div>
       ))}
+    </div>
+  </section>
+
+  <section data-reveal id="privacy" class="border-y border-border/70 bg-card/40">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <p class="text-xs font-semibold uppercase tracking-widest text-primary">Privacy</p>
+      <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">You can see exactly where your data <span class="font-serif font-normal italic text-gradient">goes.</span></h2>
+      <p class="mt-4 max-w-2xl text-muted-foreground">No account, no cloud copy of your work and no usage tracking in the app. The code is open, so you can check these claims instead of trusting them.</p>
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {privacy.map((c) => (
+          <div class={`rounded-2xl border bg-card p-6 shadow-sm ${c.hl ? 'border-2 border-primary/60 shadow-lg shadow-primary/10' : 'border-border/80'}`}>
+            <div class="flex items-center gap-2.5"><span class={`grid size-9 place-items-center rounded-xl ${c.hl ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}><Icon name={c.icon} class="size-[18px]" /></span><h3 class="font-semibold tracking-tight">{c.t}</h3></div>
+            <ul class="mt-5 space-y-2.5 text-sm leading-relaxed">
+              {c.items.map((i) => <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span class="text-muted-foreground">{i}</span></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 max-w-3xl text-sm text-muted-foreground">Page content a task needs is sent to the coding agent you chose, the same as using that agent directly, so its own privacy terms apply to that part. <a class="font-medium text-primary underline-offset-4 hover:underline" href={u('user/safety/')}>Read the safety and privacy guide</a> or <a class="font-medium text-primary underline-offset-4 hover:underline" href="https://github.com/devaraj764/SqirilCopilot">read the code</a>.</p>
     </div>
   </section>
 
