@@ -7,15 +7,20 @@
 #    %LOCALAPPDATA%\Sqiril\node. Nothing is installed system-wide and no administrator rights are needed.
 # 2. Downloads the latest release from GitHub (about 1 MB) and installs it.
 # 3. Puts the `sqiril-copilot` command on your PATH (for new windows).
-# 4. Starts it (unless $env:SQIRIL_NO_START = '1').
+# 4. Starts it (unless $env:SQIRIL_NO_START = '1') and turns on start-at-login
+#    (unless $env:SQIRIL_NO_AUTOSTART = '1').
 #
 # Run it again at any time to update.
 #   $env:SQIRIL_SOURCE = '<url|file>' install from this address or .tgz file instead of the latest GitHub release
 #   $env:SQIRIL_NO_START = '1'       install only, do not start it
+#   $env:SQIRIL_NO_AUTOSTART = '1'   do not start it when you log in (turn on later: sqiril-copilot autostart on)
 #   $env:SQIRIL_PRIVATE_NODE = '1'   always use the private Node.js
 
 function Install-SqirilCopilot {
   $ErrorActionPreference = 'Stop'
+  # Windows PowerShell 5.1 turns any text a program writes to stderr into a stopping error while $ErrorActionPreference is 'Stop'
+  # (and mangles double quotes inside arguments). Programs run through Native, which lets them write there; exit codes are checked by hand.
+  function Native([scriptblock]$Run) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $Run } finally { $ErrorActionPreference = $old } }
   $ProgressPreference = 'SilentlyContinue'   # the progress bar makes downloads very slow in Windows PowerShell 5.1
   try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 
@@ -38,7 +43,7 @@ function Install-SqirilCopilot {
     $n = Get-Command node -ErrorAction SilentlyContinue
     $m = Get-Command npm -ErrorAction SilentlyContinue
     if (-not $n -or -not $m) { return $false }
-    $v = (& node -p 'process.versions.node.split(".")[0]') 2>$null
+    $v = "$(Native { & node -p 'process.versions.node' 2>$null })".Split('.')[0]
     return ($v -match '^\d+$' -and [int]$v -ge $NodeMajor)
   }
 
@@ -56,7 +61,7 @@ function Install-SqirilCopilot {
   Step "Looking for Node.js $NodeMajor or newer"
   $usePrivate = $false
   if ($env:SQIRIL_PRIVATE_NODE -ne '1' -and (Node-Ok)) {
-    Say "Found Node.js $(& node -v) with npm $(& npm -v). Using it."
+    Say "Found Node.js $(Native { & node -v }) with npm $(Native { & npm -v }). Using it."
   } else {
     $usePrivate = $true
     Say "Getting a private copy of Node.js $NodeMajor (nothing is installed system-wide)."
@@ -86,13 +91,13 @@ function Install-SqirilCopilot {
     }
     $env:Path = "$NodeDir;$env:Path"
     if (-not (Node-Ok)) { Fail 'The private Node.js does not run on this computer.' }
-    Say "Installed Node.js $(& node -v) in $NodeDir"
+    Say "Installed Node.js $(Native { & node -v }) in $NodeDir"
   }
 
   Step "Installing Sqiril Copilot"
   # npm needs its global folder to be one we can write to; with the private Node.js it is its own folder
   if (-not $usePrivate) {
-    $prefix = (& npm prefix -g 2>$null)
+    $prefix = (Native { & npm prefix -g 2>$null })
     $writable = $false
     try { $probe = Join-Path $prefix ('.w' + [guid]::NewGuid().ToString('N').Substring(0, 6)); New-Item -ItemType File -Path $probe -ErrorAction Stop | Out-Null; Remove-Item $probe -Force; $writable = $true } catch {}
     if (-not $writable) {
@@ -103,7 +108,7 @@ function Install-SqirilCopilot {
   } else {
     $prefix = $NodeDir
   }
-  & npm install -g --no-fund --no-audit --loglevel=error --prefix $prefix $Source
+  Native { & npm install -g --no-fund --no-audit --loglevel=error --prefix $prefix $Source }
   if ($LASTEXITCODE -ne 0) { Fail "Could not download and install Sqiril Copilot from $Source. Scroll up for the message. A common cause is no internet connection, or GitHub being unreachable." }
 
   Step 'Setting up the sqiril-copilot command'
@@ -118,7 +123,7 @@ function Install-SqirilCopilot {
   [Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')
   foreach ($d in $dirs) { if (-not (($env:Path -split ';') -contains $d)) { $env:Path = "$d;$env:Path" } }
 
-  $ver = (& $cmdPath --version) 2>$null
+  $ver = (Native { & $cmdPath --version 2>$null })
   if (-not $ver) { Fail "The command was installed but does not run. Try: $cmdPath --version" }
   Say "sqiril-copilot $ver is ready."
 
@@ -127,8 +132,14 @@ function Install-SqirilCopilot {
     Say 'Start it with:  sqiril-copilot start'
   } else {
     Step 'Starting it'
-    & $cmdPath start
+    Native { & $cmdPath start }
     if ($LASTEXITCODE -eq 0) {
+      if ($env:SQIRIL_NO_AUTOSTART -ne '1') {
+        Native { & $cmdPath autostart on *> $null }
+        if ($LASTEXITCODE -eq 0) { Say 'It will start by itself when you log in (turn off: sqiril-copilot autostart off).' }
+        else { Write-Host 'Could not set it to start at login. Try later:  sqiril-copilot autostart on' -ForegroundColor Yellow }
+        $global:LASTEXITCODE = 0
+      }
       Step 'Done'
       Say 'The control panel opens in your browser and walks you through adding the Chrome extension.'
     } else {
