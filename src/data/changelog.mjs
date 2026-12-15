@@ -1,28 +1,20 @@
 // What changed in each version, newest first. Add an entry here for every release (the Updates page and its "latest" check read this).
 export const CHANGELOG = [
   {
-    version: '0.1.0-beta.3', date: '15 December 2026',
-    summary: 'The installer now opens the setup guide, also when Sqiril Copilot was already running.',
-    groups: [
-      { t: 'Fixed', items: [
-        'After installing, the setup guide opens in Chrome again. If an older copy was already running, the installer restarts it first, so the new version is the one you use.',
-        'The control panel opens signed in. It no longer lands on the "Open Sqiril from the app" page. If it cannot sign in, it says so and tells you to use the side panel instead of opening a page that does not work.',
-        '`sqiril-copilot start --guide` opens the setup guide at any time.',
-      ] },
-    ],
-  },
-  {
     version: '0.1.0-beta.2', date: '15 December 2026',
-    summary: 'Updating is now one command, and the app tells you when there is a new version.',
+    summary: 'Updating is now one command, the app tells you when there is a new version, and the installer opens the setup guide.',
     groups: [
       { t: 'New', items: [
         '`sqiril-copilot update` installs the newest version from GitHub and restarts it. Your data and settings are kept.',
+        '`sqiril-copilot start --guide` opens the setup guide at any time.',
         'A bar at the top of the control panel and of Chrome\'s side panel tells you as soon as a newer version is out, with a Copy button and a link to what changed. "Later" hides it for that version.',
       ] },
       { t: 'Fixed', items: [
         'A list of replies or posts no longer stops after each one. The Copilot shows the whole list once, you approve it once, and it does them all in a row.',
         'The approval for a site now stays open while a long run is still working there (up to 30 minutes), instead of asking again after 5.',
         'The control panel no longer says "Checking npm" when it checks for updates.',
+        'After installing, the setup guide opens in Chrome again. If an older copy was already running, the installer restarts it first, so the new version is the one you use.',
+        'The control panel opens signed in. It no longer lands on the "Open Sqiril from the app" page. If it cannot sign in, it says so and tells you to use the side panel instead.',
       ] },
     ],
   },
