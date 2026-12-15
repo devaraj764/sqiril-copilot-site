@@ -91,6 +91,13 @@ const stats = [
   { n: '3', l: 'parts, all on your computer', d: 'Chrome extension, local core, control panel' },
 ];
 
+const why = [
+  { icon: 'monitor', t: 'Any computer', d: 'Windows, macOS and Linux, wherever Chrome and your coding agent run. One command installs it.' },
+  { icon: 'lock', t: 'Your data stays home', d: 'Your memory, files and flows live in a folder on your computer. Page content a task needs goes only to your own coding agent.' },
+  { icon: 'terminal', t: 'Your AI, your choice', d: 'Use Claude Code, Codex, Gemini CLI, Antigravity or OpenCode with the sign-in you already have. No new subscription or API key.' },
+  { icon: 'layers', t: 'It learns your sites', d: 'It works only in the tabs you allow, not your whole screen. What works once becomes a flow, and it remembers what matters to you.' },
+];
+
 const journey = [
   { icon: 'message', t: 'You ask', d: 'Type in Chrome\'s side panel, in plain words. Add /research, /work or /teach to pick a mode.', ex: '“Download this month\'s invoices from the vendor portal”' },
   { icon: 'search', t: 'It plans', d: 'It checks for a saved flow for this site, and your Brain if the task points at your past.', ex: 'Found flow “Download monthly invoices”, 7 steps' },
@@ -158,7 +165,7 @@ const faq = [
 ];
 
 ---
-<Site title="Sqiril Copilot: an AI that does the work in the Chrome you already use" description="Ask in plain words and Sqiril Copilot clicks, types and fills in forms on real websites in your own Chrome, remembers what matters, and asks before anything risky. It runs on your computer.">
+<Site title="Sqiril Copilot: an AI that does the work in your own Chrome, on any computer" description="Ask in plain words and Sqiril Copilot clicks, types and fills in forms on real websites in your own Chrome, remembers what matters, and asks before anything risky. It runs on your own computer: Windows, macOS or Linux.">
   <section class="relative overflow-hidden">
     <div class="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-45"></div>
     <div class="pointer-events-none absolute left-1/2 top-[-16rem] -z-10 h-[36rem] w-[64rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-[130px]"></div>
@@ -170,10 +177,10 @@ const faq = [
           <Icon name="arrow" class="size-3 transition-transform group-hover:translate-x-0.5" />
         </a>
         <h1 class="mt-6 text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-[4.25rem] sm:leading-[1.02]">
-          Your AI does <span class="font-serif font-normal italic text-gradient">the work</span>, in the browser you already use.
+          Your AI does <span class="font-serif font-normal italic text-gradient">the work</span> in your own Chrome, on <span class="font-serif font-normal italic text-gradient">any computer.</span>
         </h1>
         <p class="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-          Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs, remembers what matters, and <span class="font-medium text-foreground">asks before it sends, buys or deletes anything.</span>
+          Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs, remembers what matters on your own computer, and <span class="font-medium text-foreground">asks before it sends, buys or deletes anything.</span> It works on Windows, macOS and Linux, with the coding agent you already use.
         </p>
         <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Install Sqiril Copilot</a>
@@ -245,6 +252,21 @@ const faq = [
           <p class="font-mono text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{x.n}</p>
           <p class="mt-2 text-sm font-semibold">{x.l}</p>
           <p class="mt-1 text-xs text-muted-foreground">{x.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section data-reveal class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Why Sqiril Copilot</p>
+    <h2 class="mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Built to be <span class="font-serif font-normal italic text-gradient">yours.</span> On your computer, with your tools.</h2>
+    <p class="mt-4 max-w-2xl text-muted-foreground">Some AI assistants take over a whole desktop, run on one system, or need a particular plan. This one stays in your browser and runs where you already work.</p>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {why.map((w) => (
+        <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+          <span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={w.icon} class="size-5" /></span>
+          <h3 class="mt-4 font-semibold tracking-tight">{w.t}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{w.d}</p>
         </div>
       ))}
     </div>
