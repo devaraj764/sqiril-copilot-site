@@ -28,7 +28,11 @@ What to expect:
 
 ## Connect a service
 
-Open **Connectors** in the control panel and press **Connect** on a service. The Copilot walks you through getting a key in the chat side panel, step by step, on the service's own site.
+There are 33 ready-made connectors (GitHub, GitLab, Slack, Notion, Linear, Stripe, Netlify, Resend, Supabase and more), all for services that give you a plain key or token. Any other API with a key can be added as a custom connector.
+
+**Already have the key?** Press **View guide** on a service, paste the key into the box at the bottom and press **Save and test**. That is one step: the key is saved on your computer, never goes through the chat or the model, and the service is tested right away.
+
+**No key yet?** Press **Connect** on a service. The Copilot walks you through getting a key in the chat side panel, step by step, on the service's own site.
 
 {: .note }
 Chrome only opens the side panel after a click inside Chrome. If the panel does not open, the control panel tells you to click the Sqiril icon in Chrome's toolbar; the request is already saved and starts when you do.

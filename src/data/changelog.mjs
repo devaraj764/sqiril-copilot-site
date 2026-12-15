@@ -15,6 +15,7 @@ export const CHANGELOG = [
         'The control panel no longer says "Checking npm" when it checks for updates.',
         'If a Sqiril Copilot you started some other way (in a terminal, or an older copy) is holding the port, `start`, `restart` and `stop` now stop it and take its place. It never moves to a new port, and it leaves any other program on that port alone.',
         'Heads-up on sites that limit automation. X, LinkedIn, Reddit and other social networks get a warning in Chrome\'s side panel, in the work log and on approval cards. For every other site, the Copilot reads its robots.txt and Terms page once (on your computer, without your cookies) and warns you if they forbid bots. Turn the check off in Settings.',
+        'Nine more ready-made connectors: Resend, Netlify, DigitalOcean, Supabase, Render, Brevo, Mistral, Groq and OpenRouter (33 in all). If you already have a key, paste it in the connector\'s guide window and press Save and test: one step, no chat needed.',
         'The address in Chrome is clean (just the setup guide, no sign-in code). If Chrome asks for the page twice, you now land on the page, not on "Open Sqiril from the app".',
         'After installing, the setup guide opens in Chrome again. If an older copy was already running, the installer restarts it first, so the new version is the one you use.',
         'The control panel opens signed in. It no longer lands on the "Open Sqiril from the app" page. If it cannot sign in, it says so and tells you to use the side panel instead.',
