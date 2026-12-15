@@ -13,6 +13,7 @@ export const CHANGELOG = [
         'A list of replies or posts no longer stops after each one. The Copilot shows the whole list once, you approve it once, and it does them all in a row.',
         'The approval for a site now stays open while a long run is still working there (up to 30 minutes), instead of asking again after 5.',
         'The control panel no longer says "Checking npm" when it checks for updates.',
+        'If a Sqiril Copilot you started some other way (in a terminal, or an older copy) is holding the port, `start`, `restart` and `stop` now stop it and take its place. It never moves to a new port, and it leaves any other program on that port alone.',
         'After installing, the setup guide opens in Chrome again. If an older copy was already running, the installer restarts it first, so the new version is the one you use.',
         'The control panel opens signed in. It no longer lands on the "Open Sqiril from the app" page. If it cannot sign in, it says so and tells you to use the side panel instead.',
       ] },
