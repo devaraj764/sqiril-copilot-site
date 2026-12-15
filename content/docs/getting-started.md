@@ -50,7 +50,8 @@ The chat in Chrome works while Sqiril Copilot runs.
 | `sqiril-copilot start` | Runs it in the background |
 | `sqiril-copilot stop` | Stops it |
 | `sqiril-copilot status` | Running or not, the port, whether Chrome is connected |
-| `sqiril-copilot restart` | Stops and starts it, for example after an update |
+| `sqiril-copilot restart` | Stops and starts it |
+| `sqiril-copilot update` | Installs the newest version from GitHub and restarts it (`--force` reinstalls the same one) |
 | `sqiril-copilot logs` | Its recent output (`-f` keeps following) |
 | `sqiril-copilot autostart on` | Starts it whenever you log in (`off` undoes it) |
 | `sqiril-copilot` | Runs it in this terminal instead; Ctrl+C stops it |

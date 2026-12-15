@@ -11,7 +11,7 @@ export const REQUIREMENTS = [
 export const KEEP = [
   { t: 'Check or stop it', cmd: 'sqiril-copilot status\nsqiril-copilot stop', d: 'Status shows whether it runs, the port and whether Chrome is connected.' },
   { t: 'Start at login', cmd: 'sqiril-copilot autostart on', d: 'Uses your system\'s own way, with no admin rights. Turn it off the same way.' },
-  { t: 'Update to the newest beta', cmd: 'Run the install command from step 1 again.', d: 'It keeps your data and settings. Then reload the extension in chrome://extensions. Updates & data in the control panel tells you when one is out.' },
+  { t: 'Update to the newest beta', cmd: 'sqiril-copilot update', d: 'It installs the newest version and restarts it, keeping your data and settings. Then reload the extension in chrome://extensions. The control panel and Chrome\'s side panel show a bar when one is out. See what changed on the Updates page.' },
   { t: 'Uninstall', cmd: 'curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh -s -- --uninstall', d: 'Mac and Linux. On Windows, run sqiril-copilot stop, then delete the folder %LOCALAPPDATA%\\Sqiril. Your data in ~/.sqiril-copilot stays until you delete that folder. Remove the extension in chrome://extensions.' },
 ];
 export const FIRST = [

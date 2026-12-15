@@ -1,0 +1,36 @@
+// What changed in each version, newest first. Add an entry here for every release (the Updates page and its "latest" check read this).
+export const CHANGELOG = [
+  {
+    version: '0.1.0-beta.2', date: '15 December 2026',
+    summary: 'Updating is now one command, and the app tells you when there is a new version.',
+    groups: [
+      { t: 'New', items: [
+        '`sqiril-copilot update` installs the newest version from GitHub and restarts it. Your data and settings are kept.',
+        'A bar at the top of the control panel and of Chrome\'s side panel tells you as soon as a newer version is out, with a Copy button and a link to what changed. "Later" hides it for that version.',
+      ] },
+      { t: 'Fixed', items: [
+        'A list of replies or posts no longer stops after each one. The Copilot shows the whole list once, you approve it once, and it does them all in a row.',
+        'The approval for a site now stays open while a long run is still working there (up to 30 minutes), instead of asking again after 5.',
+        'The control panel no longer says "Checking npm" when it checks for updates.',
+      ] },
+    ],
+  },
+  {
+    version: '0.1.0-beta.1', date: '15 December 2026',
+    summary: 'The first public beta, installed from GitHub with one command.',
+    groups: [
+      { t: 'New', items: [
+        'One-line installers for Windows, macOS and Linux. They fetch Node.js for you and start the Copilot when they finish.',
+        'The Copilot starts when you log in. Turn it off with `sqiril-copilot autostart off`, or install with `SQIRIL_NO_AUTOSTART=1`.',
+        'Memory you can set aside: keep a fact but stop using it, bring it back later, or set aside everything about a person, company or project.',
+        'One-value facts such as where you live or work now replace the old value. If a pinned fact disagrees, you pick which to keep.',
+        '`/memory off` turns memory off for one chat, and `/memory on` turns it back on.',
+        'Approving the Copilot\'s own question on a site also covers sending, posting and deleting there, so you are not asked twice for the same thing. Spending always asks.',
+      ] },
+      { t: 'Also', items: [
+        'Open, edit and convert Word, Excel, PowerPoint, PDF, Markdown and CSV files in the control panel.',
+        'The source is public under the MIT license. Problem reports are welcome as GitHub issues; the app sends nothing by itself.',
+      ] },
+    ],
+  },
+];
