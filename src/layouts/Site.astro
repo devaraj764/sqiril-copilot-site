@@ -11,6 +11,7 @@ const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 const path = Astro.url.pathname;
+const counter = import.meta.env.SQIRIL_GOATCOUNTER || '';
 const nav = [
   { label: 'Features', href: u('features/') },
   { label: 'Web testing', href: u('web-testing/') },
@@ -28,6 +29,7 @@ const nav = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    {counter && <script is:inline async src="//gc.zgo.at/count.js" data-goatcounter={`https://${counter}.goatcounter.com/count`}></script>}
     <script is:inline>
       (() => {
         const t = localStorage.getItem('starlight-theme');
@@ -120,6 +122,9 @@ const nav = [
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-cmd]');
         if (!b) return;
         const label = b.querySelector('span');
+        // Count a copied install command (only when a counter is set up; no text or personal data is sent).
+        const gc = (window as any).goatcounter;
+        if (gc?.count) { const c = b.dataset.copyCmd || ''; gc.count({ path: /install\.ps1/.test(c) ? 'copy-install-windows' : /install\.sh/.test(c) ? 'copy-install-mac-linux' : 'copy-command', title: 'Copied a command', event: true }); }
         try { await navigator.clipboard.writeText(b.dataset.copyCmd || ''); if (label) label.textContent = 'Copied'; }
         catch { if (label) label.textContent = 'Press Ctrl+C'; const pre = b.parentElement?.querySelector('pre'); if (pre) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s?.removeAllRanges(); s?.addRange(r); } }
         setTimeout(() => { if (label) label.textContent = 'Copy'; }, 1800);

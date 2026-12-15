@@ -2,12 +2,16 @@
 // (Starlight, themed to match). Docs pages come from content/docs, (see
 // scripts/sync-docs.mjs), copied in when the site starts or builds, and again whenever a docs file changes while `npm run dev` runs.
 // DOCS_SITE / DOCS_BASE set the address when it is published, e.g. DOCS_SITE=https://devaraj764.github.io DOCS_BASE=/sqiril-copilot-site/
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import { sync, DOCS, VERSION as version } from './scripts/sync-docs.mjs';
 
 const base = process.env.DOCS_BASE || '/';
+// Visit counter (GoatCounter: free, no cookies, no personal data). Put your counter's code in content/analytics.json, or set
+// SQIRIL_GOATCOUNTER when building. Empty means no counter and no script on any page.
+const counter = (process.env.SQIRIL_GOATCOUNTER || JSON.parse(fs.readFileSync(new URL('./content/analytics.json', import.meta.url), 'utf8')).goatcounter || '').trim();
 const sidebar = sync({ base });
 
 /** Re-copies the docs when one changes during `astro dev`. */
@@ -27,7 +31,7 @@ export default defineConfig({
   base,
   vite: {
     plugins: [tailwindcss()],
-    define: { 'import.meta.env.SQIRIL_VERSION': JSON.stringify(version) },
+    define: { 'import.meta.env.SQIRIL_VERSION': JSON.stringify(version), 'import.meta.env.SQIRIL_GOATCOUNTER': JSON.stringify(counter) },
   },
   integrations: [
     starlight({
@@ -39,6 +43,7 @@ export default defineConfig({
       components: { SocialIcons: './src/components/DocsHeaderLinks.astro' },
       // Code blocks are styled in theme.css: any expressiveCode option here makes pages link a code stylesheet the build does not write.
       lastUpdated: false,
+      head: counter ? [{ tag: 'script', attrs: { async: true, src: '//gc.zgo.at/count.js', 'data-goatcounter': `https://${counter}.goatcounter.com/count` } }] : [],
       sidebar,
     }),
     watchDocs,

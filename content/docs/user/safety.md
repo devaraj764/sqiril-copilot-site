@@ -94,6 +94,8 @@ You should not have to answer the same question every time. A card can be answer
 
 ## What stays on your computer
 
+The app itself sends no usage data anywhere. This website counts page visits and copied install commands with a cookie-free counter that stores no personal information; the app never contacts it.
+
 Everything Sqiril stores lives in `~/.sqiril-copilot/`: the Brain database, site packs, your files, connector keys and the pairing token. Hybrid Brain's search runs locally; its model is downloaded once and then works offline.
 
 The Copilot sends your task and the page content it needs to the coding agent you chose, the same as using that agent yourself. Everything it did is listed in [Activity]({% link user/tour.md %}#activity).
