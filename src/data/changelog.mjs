@@ -1,6 +1,17 @@
 // What changed in each version, newest first. Add an entry here for every release (the Updates page and its "latest" check read this).
 export const CHANGELOG = [
   {
+    version: '0.1.0-beta.3', date: '15 December 2026',
+    summary: 'The installer now opens the setup guide, also when Sqiril Copilot was already running.',
+    groups: [
+      { t: 'Fixed', items: [
+        'After installing, the setup guide opens in Chrome again. If an older copy was already running, the installer restarts it first, so the new version is the one you use.',
+        'The control panel opens signed in. It no longer lands on the "Open Sqiril from the app" page. If it cannot sign in, it says so and tells you to use the side panel instead of opening a page that does not work.',
+        '`sqiril-copilot start --guide` opens the setup guide at any time.',
+      ] },
+    ],
+  },
+  {
     version: '0.1.0-beta.2', date: '15 December 2026',
     summary: 'Updating is now one command, and the app tells you when there is a new version.',
     groups: [
