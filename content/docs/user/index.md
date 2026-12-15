@@ -17,6 +17,7 @@ How to use Sqiril Copilot day to day.
 | [Record a flow]({% link user/record-a-flow.md %}) | Show it a task once and it repeats it. |
 | [My files]({% link user/my-files.md %}) | Keep a résumé or ID so the Copilot can attach it. |
 | [Watchers and reminders]({% link user/watchers-and-schedules.md %}) | Page watchers and recurring tasks. |
+| [Sites that limit automation]({% link user/site-rules.md %}) | X, LinkedIn, Reddit and others forbid bots in their rules. How Sqiril warns you and how to stay safe. |
 | [Safety, privacy and approvals]({% link user/safety.md %}) | What it does on its own, what it always asks first, and what stays on your computer. |
 | [Tour of the control panel]({% link user/tour.md %}) | Every page in the control panel, the Activity log and token usage. |
 | [Settings]({% link user/settings.md %}) | The settings the control panel has and what they do. |

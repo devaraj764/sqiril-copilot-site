@@ -11,6 +11,8 @@ description: What the Copilot does on its own, when it stops and asks you, and w
 1. TOC
 {:toc}
 
+> Some websites forbid automation in their rules and can limit accounts that use it. See [Sites that limit automation]({% link user/site-rules.md %}).
+
 The Copilot works in your signed-in Chrome, so it is built to ask before anything that matters. This page lists what it can do, where it stops, and what it keeps on your computer.
 
 ## It works in your own Chrome
