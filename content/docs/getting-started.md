@@ -29,7 +29,7 @@ Download the app for your system from the [download page](../install/): Windows,
 
 - **Mac:** open the `.dmg` and drag Sqiril Copilot to Applications.
 - **Windows:** run the installer.
-- **Linux:** make the AppImage executable and run it, or install the `.deb` or `.rpm`.
+- **Linux:** press **Copy** next to your package and paste it in a terminal. It downloads the file and installs it (`sudo apt install` for the `.deb`, `sudo dnf install` for the `.rpm`) or, for the AppImage, makes it executable and runs it. The AppImage is not installed: it runs from the file and has no menu entry.
 
 {: .note }
 The installers are not signed with an Apple or Microsoft certificate yet, so the first time you open the app macOS or Windows may warn that it is from an unknown developer. On a Mac, Control-click the app and choose **Open**. On Windows, choose **More info**, then **Run anyway**.

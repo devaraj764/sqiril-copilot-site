@@ -31,7 +31,7 @@ const releases = `${REPO}/releases/latest`;
 </div>
 
 <script>
-  import { PLATFORMS, pickAssets, detectOs, humanSize } from '../data/assets.mjs';
+  import { PLATFORMS, pickAssets, detectOs, humanSize, installCommand } from '../data/assets.mjs';
   const API = 'https://api.github.com/repos/devaraj764/SqirilCopilot/releases/latest';
   const KEY = 'sqiril-latest-release';
 
@@ -79,8 +79,15 @@ const releases = `${REPO}/releases/latest`;
           const l = document.createElement('span'); l.textContent = f.label;
           a.appendChild(l);
           if (f.size) { const z = document.createElement('span'); z.textContent = humanSize(f.size); z.className = 'shrink-0 text-muted-foreground'; a.appendChild(z); }
-          a.className = 'flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-medium transition hover:border-primary/50 hover:bg-muted';
-          box.appendChild(a);
+          a.className = 'flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-medium transition hover:border-primary/50 hover:bg-muted';
+          // Linux: a Copy button beside each file that copies one line to download and install (or run) it. Other systems just download.
+          const cmd = installCommand(card.dataset.dlCard || '', f);
+          if (!cmd) { box.appendChild(a); continue; }
+          const row = document.createElement('div'); row.className = 'flex items-stretch gap-1.5';
+          const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-copy-cmd', cmd); b.appendChild(Object.assign(document.createElement('span'), { textContent: 'Copy' }));
+          b.setAttribute('aria-label', `Copy the command that installs ${f.name}`); b.title = cmd;
+          b.className = 'shrink-0 rounded-lg border border-border bg-card px-2.5 text-xs font-medium shadow-xs transition hover:border-primary/50 hover:bg-muted';
+          row.appendChild(a); row.appendChild(b); box.appendChild(row);
         }
       }));
       const have = PLATFORMS.some((p) => pickAssets(data.assets, p.id).length);
@@ -95,6 +102,17 @@ const releases = `${REPO}/releases/latest`;
       const name = PLATFORMS.find((p) => p.id === id)?.name || '';
       if (!main) { setMain('See all downloads', nodes[0].dataset.releases || '#'); setStatus(`Version ${version} has no installer for ${name} yet.`); return; }
       setMain(`Download for ${name}`, main.url);
+      // A Linux visitor also gets the command for the main file right under the button.
+      const mainCmd = installCommand(id, main);
+      if (mainCmd) nodes.forEach((n) => {
+        if (n.querySelector('[data-dl-cmd]')) return;
+        const box = document.createElement('div'); box.setAttribute('data-dl-cmd', ''); box.className = 'mt-3 flex w-full max-w-2xl items-center gap-2 rounded-xl border border-border bg-muted/50 py-2 pl-4 pr-2 text-left';
+        const code = document.createElement('code'); code.textContent = mainCmd; code.className = 'min-w-0 flex-1 break-all font-mono text-[12.5px] leading-relaxed';
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-copy-cmd', mainCmd); b.appendChild(Object.assign(document.createElement('span'), { textContent: 'Copy' })); b.setAttribute('aria-label', 'Copy this command');
+        b.className = 'shrink-0 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium shadow-xs transition hover:border-primary/50 hover:bg-muted';
+        box.appendChild(code); box.appendChild(b);
+        n.querySelector('[data-dl-status]')?.after(box);
+      });
       setStatus(`Version ${version} · ${main.name}${main.size ? ` · ${humanSize(main.size)}` : ''}${os === 'mac' ? ' · On an Intel Mac, choose the Intel download below' : ''}`);
     })();
   }

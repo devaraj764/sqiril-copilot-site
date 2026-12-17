@@ -27,7 +27,7 @@ test('Jekyll syntax becomes Starlight markdown', () => {
 });
 
 // Downloads: the buttons pick the installer of each system from the newest GitHub release.
-import { pickAssets, detectOs, humanSize, PLATFORMS } from '../src/data/assets.mjs';
+import { pickAssets, detectOs, humanSize, installCommand, PLATFORMS } from '../src/data/assets.mjs';
 const gh = (n, size = 5_000_000) => ({ name: n, url: `https://github.com/devaraj764/SqirilCopilot/releases/download/v0.1.0/${n}`, size });
 const RELEASE = [
   'Sqiril.Copilot_0.1.0_aarch64.dmg', 'Sqiril.Copilot_0.1.0_x64.dmg', 'Sqiril.Copilot_aarch64.app.tar.gz', 'Sqiril.Copilot_aarch64.app.tar.gz.sig',
@@ -40,8 +40,19 @@ test('downloads: each system gets its own installer, best first, and never the u
   assert.deepEqual(names('mac-arm'), ['Sqiril.Copilot_0.1.0_aarch64.dmg']);
   assert.deepEqual(names('mac-intel'), ['Sqiril.Copilot_0.1.0_x64.dmg']);
   assert.deepEqual(names('windows'), ['Sqiril.Copilot_0.1.0_x64-setup.exe', 'Sqiril.Copilot_0.1.0_x64_en-US.msi']);
-  assert.deepEqual(names('linux'), ['Sqiril.Copilot_0.1.0_amd64.AppImage', 'Sqiril.Copilot_0.1.0_amd64.deb', 'Sqiril.Copilot-0.1.0-1.x86_64.rpm']);
+  assert.deepEqual(names('linux'), ['Sqiril.Copilot_0.1.0_amd64.deb', 'Sqiril.Copilot_0.1.0_amd64.AppImage', 'Sqiril.Copilot-0.1.0-1.x86_64.rpm']);
   for (const p of PLATFORMS) for (const a of pickAssets(RELEASE, p.id)) assert.ok(!/\.(sig|json|tgz)$|tar\.gz$/.test(a.name), a.name);
+});
+
+test('downloads: Linux gets one pasteable line per file; other systems and odd names get none', () => {
+  const by = (re) => pickAssets(RELEASE, 'linux').find((a) => re.test(a.name));
+  const base = 'https://github.com/devaraj764/SqirilCopilot/releases/download/v0.1.0/';
+  assert.equal(installCommand('linux', by(/\.deb$/)), `curl -fLO ${base}Sqiril.Copilot_0.1.0_amd64.deb && sudo apt install ./Sqiril.Copilot_0.1.0_amd64.deb`);
+  assert.equal(installCommand('linux', by(/\.rpm$/)), `curl -fLO ${base}Sqiril.Copilot-0.1.0-1.x86_64.rpm && sudo dnf install ./Sqiril.Copilot-0.1.0-1.x86_64.rpm`);
+  assert.equal(installCommand('linux', by(/AppImage$/)), `curl -fLO ${base}Sqiril.Copilot_0.1.0_amd64.AppImage && chmod +x Sqiril.Copilot_0.1.0_amd64.AppImage && ./Sqiril.Copilot_0.1.0_amd64.AppImage`);
+  assert.equal(installCommand('windows', pickAssets(RELEASE, 'windows')[0]), null);
+  assert.equal(installCommand('linux', { name: 'x; rm -rf ~.deb', url: base + 'x.deb' }), null, 'no shell characters in a file name');
+  assert.equal(installCommand('linux', { name: 'a.deb', url: 'https://evil.example/a.deb' }), null, 'only github.com');
 });
 
 test('downloads: a release with no installers (the old command-line package only) offers nothing, and so does a bad address', () => {

@@ -20,7 +20,8 @@ const KINDS = {
   'mac-arm': [[/\.dmg$/i, 'Disk image (.dmg)', arm]],
   'mac-intel': [[/\.dmg$/i, 'Disk image (.dmg)', intel]],
   windows: [[/-setup\.exe$/i, 'Installer (.exe)', notArm], [/\.msi$/i, 'Installer (.msi)', notArm]],
-  linux: [[/\.AppImage$/i, 'AppImage', notArm], [/\.deb$/i, 'Debian or Ubuntu (.deb)', notArm], [/\.rpm$/i, 'Fedora or openSUSE (.rpm)', notArm]],
+  // Linux: the .deb comes first because it is a real install (menu entry, uninstall); the AppImage is a file you run.
+  linux: [[/\.deb$/i, 'Ubuntu, Debian (.deb)', notArm], [/\.AppImage$/i, 'AppImage', notArm], [/\.rpm$/i, 'Fedora (.rpm)', notArm]],
 };
 
 /** The downloads of one platform, best first: [{ name, url, size, label }]. Only https://github.com/ addresses are ever returned. */
@@ -34,6 +35,18 @@ export function pickAssets(assets, id) {
     }
   }
   return out;
+}
+
+/** One line a Linux user can paste: download the file into the current folder, then install or run it. Null for other systems, a bad
+ *  address or an odd file name (only plain file names and https://github.com/ addresses are put into a command). */
+export function installCommand(id, asset) {
+  const name = String(asset?.name || ''), url = String(asset?.url || '');
+  if (id !== 'linux' || !/^[A-Za-z0-9._+-]+$/.test(name) || !/^https:\/\/github\.com\/[A-Za-z0-9._\/+-]+$/.test(url)) return null;
+  const get = `curl -fLO ${url}`;
+  if (/\.deb$/i.test(name)) return `${get} && sudo apt install ./${name}`;
+  if (/\.rpm$/i.test(name)) return `${get} && sudo dnf install ./${name}`;
+  if (/\.AppImage$/i.test(name)) return `${get} && chmod +x ${name} && ./${name}`;
+  return null;
 }
 
 /** 'mac', 'windows' or 'linux' for a desktop browser; null for a phone, a tablet, ChromeOS or anything unknown (there is no app for those). */
