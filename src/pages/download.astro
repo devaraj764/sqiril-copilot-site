@@ -1,56 +1,181 @@
 ---
-// The download page: the installer for this visitor's system, every other system, and what happens after.
+// The download page: one tab per system (the visitor's own is chosen), each with only its download buttons and its own short steps.
+// File links, sizes and the version are read from the newest GitHub release in the browser (see src/data/assets.mjs), so a new release
+// shows up without rebuilding the site. Until then, or if GitHub cannot be reached, every button opens the releases page.
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import DownloadButtons from '../components/DownloadButtons.astro';
-import { REQUIREMENTS, STEPS, KEEP, REPO } from '../data/site.mjs';
+import Mark from '../components/Mark.astro';
+import { VERSION, REPO } from '../data/site.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
-const after = STEPS.slice(1);
+const releases = `${REPO}/releases/latest`;
+
+const tabs = [
+  { os: 'windows', label: 'Windows', icon: 'windows' },
+  { os: 'mac', label: 'macOS', icon: 'mac' },
+  { os: 'linux', label: 'Linux', icon: 'linux' },
+];
+const linux = [
+  { kind: 'deb', title: 'Ubuntu, Debian, Mint', file: '.deb package', note: 'Recommended' },
+  { kind: 'rpm', title: 'Fedora, openSUSE', file: '.rpm package', note: '' },
+  { kind: 'appimage', title: 'Any distribution', file: 'AppImage, runs from the file', note: '' },
+];
+const btn = 'group flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left transition';
+const primary = `${btn} bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110`;
+const secondary = `${btn} border border-border bg-background hover:border-primary/50 hover:bg-muted/60`;
 ---
-<Site title="Download Sqiril Copilot for Windows, macOS and Linux" description="Download the Sqiril Copilot desktop app for Windows, macOS (Apple silicon or Intel) or Linux (.deb, .rpm or AppImage).">
+<Site title="Download Sqiril Copilot for Windows, macOS and Linux" description="Download the free Sqiril Copilot desktop app for Windows, macOS (Apple silicon or Intel) or Linux (.deb, .rpm or AppImage).">
   <section class="relative overflow-hidden">
-    <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-pink/10 to-transparent blur-[125px]"></div>
-    <div class="mx-auto max-w-5xl px-5 pb-14 pt-16 text-center sm:pt-20">
-      <img src={u('favicon.svg')} alt="" class="mx-auto size-20 drop-shadow-[0_12px_28px_rgba(252,106,45,0.35)]" />
-      <h1 class="mt-6 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Download Sqiril Copilot</h1>
-      <p class="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">Free desktop app for Windows, macOS and Linux. It works with the Chrome you already use.</p>
-      <div class="mt-8"><DownloadButtons commands /></div>
-      <p class="mx-auto mt-6 max-w-xl text-sm text-muted-foreground">This is a beta. Every version and its notes are on <a class="font-medium text-primary underline-offset-4 hover:underline" href={`${REPO}/releases`}>GitHub</a> and on the <a class="font-medium text-primary underline-offset-4 hover:underline" href={u('updates/')}>Updates</a> page.</p>
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-5xl px-5 pb-16">
-    <h2 class="text-2xl font-semibold tracking-tight">After you download</h2>
-    <ol class="mt-6 grid gap-4 md:grid-cols-3">
-      {after.map((s, i) => (
-        <li class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
-          <span class="grid size-7 place-items-center rounded-full bg-primary font-mono text-xs font-semibold text-primary-foreground">{i + 1}</span>
-          <h3 class="mt-3 font-semibold tracking-tight">{s.title}</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="mt-4 text-sm text-muted-foreground">The full walk-through is in <a href={u('getting-started/')} class="font-medium text-primary underline-offset-4 hover:underline">Getting started</a>.</p>
-  </section>
-
-  <section class="mx-auto max-w-5xl px-5 pb-24">
-    <div class="grid gap-5 md:grid-cols-2">
-      <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
-        <h2 class="flex items-center gap-2 font-semibold tracking-tight"><Icon name="monitor" class="size-[18px] text-primary" />What you need</h2>
-        <ul class="mt-4 space-y-3 text-sm text-muted-foreground">
-          {REQUIREMENTS.map(([t, d]) => <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span><span class="font-medium text-foreground">{t}.</span> {d}</span></li>)}
-        </ul>
+    <div class="pointer-events-none absolute left-1/2 top-[-12rem] -z-10 h-[28rem] w-[48rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-pink/10 to-transparent blur-[120px]"></div>
+    <div class="mx-auto max-w-3xl px-5 pb-24 pt-14 sm:pt-20" data-dl>
+      <div class="text-center">
+        <Mark class="mx-auto size-16 drop-shadow-[0_10px_24px_rgba(252,106,45,0.35)]" />
+        <h1 class="mt-5 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Download Sqiril Copilot</h1>
+        <p class="mt-3 text-muted-foreground">Version <span data-dl-version class="font-medium text-foreground">{VERSION}</span> · Free and open source</p>
       </div>
-      <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
-        <h2 class="flex items-center gap-2 font-semibold tracking-tight"><Icon name="shield" class="size-[18px] text-primary" />Good to know</h2>
-        <ul class="mt-4 space-y-3 text-sm text-muted-foreground">
-          <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span><span class="font-medium text-foreground">Unknown developer warning.</span> The installers are not signed with an Apple or Microsoft certificate yet. On a Mac, Control-click the app and choose Open. On Windows, choose More info, then Run anyway.</span></li>
-          {KEEP.filter((k) => /Update|Uninstall/.test(k.t)).map((k) => <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span><span class="font-medium text-foreground">{k.t}.</span> {k.d}</span></li>)}
-        </ul>
-        <a href={u('user/troubleshooting/')} class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">Troubleshooting <Icon name="arrow" class="size-3.5" /></a>
+
+      <div role="tablist" aria-label="Your system" class="mx-auto mt-10 grid max-w-md grid-cols-3 gap-1 rounded-2xl border border-border/80 bg-muted/60 p-1">
+        {tabs.map((t, i) => (
+          <button type="button" role="tab" id={`tab-${t.os}`} aria-controls={`panel-${t.os}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={t.os}
+            class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-sm">
+            <Icon name={t.icon} class="size-4" />{t.label}
+          </button>
+        ))}
       </div>
+
+      <div class="mt-6 rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-8">
+        <!-- Windows -->
+        <div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" data-panel="windows">
+          <a href={releases} data-asset="windows" class={primary}>
+            <Icon name="download" class="size-6 shrink-0" />
+            <span class="min-w-0 flex-1"><span class="block text-base font-semibold">Download for Windows</span><span class="block text-sm opacity-85">64-bit installer (.exe)</span></span>
+            <span data-size class="text-sm opacity-85"></span>
+          </a>
+          <ol class="mt-6 space-y-2.5 text-sm text-muted-foreground">
+            <li class="flex gap-3"><span class="step">1</span>Run the installer you downloaded.</li>
+            <li class="flex gap-3"><span class="step">2</span><span>If Windows says the app is from an unknown developer, choose <b class="text-foreground">More info</b>, then <b class="text-foreground">Run anyway</b>. The installer is not signed with a Microsoft certificate yet.</span></li>
+            <li class="flex gap-3"><span class="step">3</span>Open Sqiril Copilot from the Start menu. A short setup adds it to Chrome.</li>
+          </ol>
+        </div>
+
+        <!-- macOS -->
+        <div role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" data-panel="mac" hidden>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <a href={releases} data-asset="mac-arm" class={primary}>
+              <Icon name="download" class="size-6 shrink-0" />
+              <span class="min-w-0 flex-1"><span class="block text-base font-semibold">Apple silicon</span><span class="block text-sm opacity-85">M1 or newer</span></span>
+              <span data-size class="text-sm opacity-85"></span>
+            </a>
+            <a href={releases} data-asset="mac-intel" class={secondary}>
+              <Icon name="download" class="size-6 shrink-0 text-primary" />
+              <span class="min-w-0 flex-1"><span class="block text-base font-semibold">Intel</span><span class="block text-sm text-muted-foreground">Older Macs</span></span>
+              <span data-size class="text-sm text-muted-foreground"></span>
+            </a>
+          </div>
+          <p class="mt-3 text-xs text-muted-foreground">Not sure? Apple menu › About This Mac: "Chip: Apple M…" is Apple silicon, "Processor: Intel" is Intel.</p>
+          <ol class="mt-6 space-y-2.5 text-sm text-muted-foreground">
+            <li class="flex gap-3"><span class="step">1</span>Open the .dmg and drag Sqiril Copilot to Applications.</li>
+            <li class="flex gap-3"><span class="step">2</span><span>The first time, <b class="text-foreground">Control-click</b> the app and choose <b class="text-foreground">Open</b>. It is not signed with an Apple certificate yet.</span></li>
+            <li class="flex gap-3"><span class="step">3</span>A short setup adds it to Chrome.</li>
+          </ol>
+        </div>
+
+        <!-- Linux -->
+        <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" data-panel="linux" hidden>
+          <p class="text-sm text-muted-foreground">Copy the line for your system and paste it into a terminal: it downloads the app and installs it. Or press <b class="text-foreground">Download</b> to get the file.</p>
+          <div class="mt-5 space-y-3">
+            {linux.map((l, i) => (
+              <div data-linux={l.kind} class:list={['rounded-2xl border p-4', i === 0 ? 'border-primary/50 bg-primary/[0.04]' : 'border-border']}>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span class="font-semibold tracking-tight">{l.title}</span>
+                  {l.note && <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{l.note}</span>}
+                  <span class="text-xs text-muted-foreground">{l.file} <span data-size></span></span>
+                  <a href={releases} data-asset-link class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium transition hover:border-primary/50"><Icon name="download" class="size-3.5" />Download</a>
+                </div>
+                <div class="mt-3 flex items-start gap-2 rounded-xl bg-muted/70 p-2 pl-3">
+                  <code data-cmd class="min-w-0 flex-1 break-all py-1 font-mono text-[12.5px] leading-relaxed text-muted-foreground">Checking the newest version…</code>
+                  <button type="button" data-copy-cmd="" disabled class="shrink-0 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium shadow-xs transition hover:border-primary/50 disabled:opacity-50"><span>Copy</span></button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p class="mt-4 text-xs text-muted-foreground">The app needs WebKitGTK 4.1, which most current distributions have. Then open Sqiril Copilot from your app menu (or run the AppImage); a short setup adds it to Chrome.</p>
+        </div>
+      </div>
+
+      <p data-dl-status class="mt-4 min-h-5 text-center text-xs text-muted-foreground" aria-live="polite"></p>
+
+      <div class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+        <a href={u('getting-started/')} class="rounded-2xl border border-border/80 bg-card/60 p-4 transition hover:border-primary/40"><span class="font-medium">Getting started</span><span class="mt-0.5 block text-xs text-muted-foreground">The first-run setup, step by step</span></a>
+        <a href={u('user/troubleshooting/')} class="rounded-2xl border border-border/80 bg-card/60 p-4 transition hover:border-primary/40"><span class="font-medium">Troubleshooting</span><span class="mt-0.5 block text-xs text-muted-foreground">If something does not work</span></a>
+        <a href={`${REPO}/releases`} class="rounded-2xl border border-border/80 bg-card/60 p-4 transition hover:border-primary/40"><span class="font-medium">All releases</span><span class="mt-0.5 block text-xs text-muted-foreground">Every version and its notes on GitHub</span></a>
+      </div>
+      <p class="mt-6 text-center text-xs text-muted-foreground">Needs Chrome or Chromium, and a coding agent you are signed in to (Claude Code, Codex, Gemini CLI, Antigravity or OpenCode) or a model API key.</p>
     </div>
   </section>
 </Site>
+
+<style>
+  .step { display: grid; place-items: center; flex-shrink: 0; width: 1.4rem; height: 1.4rem; border-radius: 9999px; background: color-mix(in oklab, var(--color-primary) 12%, transparent); color: var(--color-primary); font: 600 0.72rem/1 ui-monospace, monospace; }
+</style>
+
+<script>
+  import { pickAssets, detectOs, humanSize, installCommand } from '../data/assets.mjs';
+  const API = 'https://api.github.com/repos/devaraj764/SqirilCopilot/releases/latest';
+  const KEY = 'sqiril-latest-release';
+
+  // Tabs: click or arrow keys; the visitor's own system is chosen first.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const show = (os: string, focus = false) => {
+    for (const t of tabs) { const on = t.dataset.tab === os; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); }
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== os; });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.tab || 'windows'));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab || 'windows', true); }
+    });
+  });
+  show(detectOs(navigator.userAgent) || 'windows');
+
+  // One request per page, at most one every ten minutes per browser (GitHub allows 60 an hour without a key).
+  async function latest() {
+    try { const c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 600000) return c.data; } catch { /* no cache */ }
+    const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+    const j = await r.json();
+    const data = { tag: String(j.tag_name || ''), assets: (Array.isArray(j.assets) ? j.assets : []).map((a: any) => ({ name: a.name, url: a.browser_download_url, size: a.size })) };
+    try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* private mode */ }
+    return data;
+  }
+
+  const status = document.querySelector('[data-dl-status]');
+  const setSize = (el: Element | null, n: number, dot = false) => { const s = el?.querySelector('[data-size]'); if (s && n) s.textContent = `${dot ? '· ' : ''}${humanSize(n)}`; };
+  (async () => {
+    let data;
+    try { data = await latest(); } catch {
+      if (status) status.textContent = 'Could not check the newest version. The buttons open the downloads page on GitHub.';
+      document.querySelectorAll<HTMLElement>('[data-cmd]').forEach((c) => { c.textContent = 'Open the downloads page on GitHub to get the file.'; });
+      return;
+    }
+    const v = document.querySelector('[data-dl-version]'); if (v && data.tag) v.textContent = data.tag.replace(/^v/, '');
+    for (const id of ['windows', 'mac-arm', 'mac-intel']) {
+      const a = document.querySelector<HTMLAnchorElement>(`[data-asset="${id}"]`), f = pickAssets(data.assets, id)[0];
+      if (a && f) { a.href = f.url; a.title = f.name; setSize(a, f.size); }
+    }
+    const files = pickAssets(data.assets, 'linux');
+    const match: Record<string, RegExp> = { deb: /\.deb$/i, rpm: /\.rpm$/i, appimage: /\.AppImage$/i };
+    document.querySelectorAll<HTMLElement>('[data-linux]').forEach((row) => {
+      const f = files.find((x) => match[row.dataset.linux || '']?.test(x.name));
+      if (!f) { row.hidden = true; return; }
+      const link = row.querySelector<HTMLAnchorElement>('[data-asset-link]'); if (link) { link.href = f.url; link.title = f.name; }
+      setSize(row, f.size, true);
+      const cmd = installCommand('linux', f), code = row.querySelector('[data-cmd]'), b = row.querySelector<HTMLButtonElement>('[data-copy-cmd]');
+      if (code) code.textContent = cmd || f.name;
+      if (b && cmd) { b.dataset.copyCmd = cmd; b.disabled = false; }
+    });
+    if (!pickAssets(data.assets, 'windows').length && !files.length && status) status.textContent = `Version ${data.tag || ''} has no installers yet. Watch the releases page on GitHub.`;
+  })();
+</script>

@@ -3,6 +3,7 @@
 // (content/docs/user); keep them in step. Details live on the features page and in the docs, not here.
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
 import DownloadButtons from '../components/DownloadButtons.astro';
 import { VERSION } from '../data/site.mjs';
 
@@ -28,6 +29,15 @@ const privacy = [
   { title: 'Stays on your computer', text: 'Your memory, files and settings live in one folder on your computer. There is no Sqiril account and no cloud copy.' },
   { title: 'Goes only to your AI', text: 'The page content a task needs is sent to the coding agent or model you chose, the same as using it directly.' },
   { title: 'Open source', text: 'The code is on GitHub under the MIT license, so you can check how it works instead of taking our word for it.' },
+];
+
+// The hero's side panel: one request after another, each with its steps and the approval card (or the result).
+const cases = [
+  { ask: 'Reply to Priya, say I signed, and attach the contract', steps: ['Remembered: Priya is your lawyer', 'Opened the thread in Gmail', 'Wrote the reply, attached contract-signed.pdf'], card: 'Send this reply to Priya?' },
+  { ask: 'Find the cheapest direct flight to Lisbon on the 14th', steps: ['Searched three airline sites', 'Kept direct flights only', 'Cheapest: 07:40 direct, €128'], card: 'Book this flight for €128?' },
+  { ask: 'Fill in this expense form with my March receipts', steps: ['Read 3 receipts from My files', 'Filled in dates, amounts and categories', 'Attached the receipts'], card: 'Submit the expense form?' },
+  { ask: 'Tell me when this price drops below 2,000', steps: ['Read the price on this page: 2,349', 'Set a watcher on it'], done: 'You will get a notification when it drops' },
+  { ask: 'Turn this report into a one-page Word summary', steps: ['Read the report', 'Wrote the summary with the Word app'], card: 'Save summary.docx to Documents?' },
 ];
 
 const faq = [
@@ -65,27 +75,34 @@ const faq = [
         <p class="mt-4 text-xs text-muted-foreground">Windows, macOS and Linux · Free and open source · No account</p>
       </div>
 
-      <!-- a task in the side panel -->
-      <div class="relative mx-auto w-full max-w-md" aria-hidden="true">
+      <!-- use cases in the side panel, one after another -->
+      <div class="relative mx-auto w-full max-w-md" data-cases>
         <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/20 to-pink/10 blur-2xl"></div>
         <div class="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl">
           <div class="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2.5 text-xs font-medium text-muted-foreground">
-            <img src={u('favicon.svg')} alt="" class="size-4" /> Sqiril Copilot
+            <Mark class="size-4" /> Sqiril Copilot
+            <span class="ml-auto flex gap-1.5" aria-hidden="true">{cases.map((_, i) => <span data-dot class:list={['h-1.5 rounded-full bg-muted-foreground/30 transition-all duration-300', i === 0 ? 'w-4 bg-primary' : 'w-1.5']}></span>)}</span>
           </div>
-          <div class="space-y-3 p-4 text-[13px] leading-relaxed">
-            <p class="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground">Reply to Priya, say I signed, and attach the contract</p>
-            <div class="space-y-1.5 text-muted-foreground">
-              <p class="flex items-center gap-2"><Icon name="check" class="size-3.5 text-primary" /> Remembered: Priya is your lawyer</p>
-              <p class="flex items-center gap-2"><Icon name="check" class="size-3.5 text-primary" /> Opened the thread in Gmail</p>
-              <p class="flex items-center gap-2"><Icon name="check" class="size-3.5 text-primary" /> Wrote the reply, attached contract-signed.pdf</p>
-            </div>
-            <div class="rounded-xl border border-primary/40 bg-primary/5 p-3">
-              <p class="font-medium text-foreground">Send this reply to Priya?</p>
-              <div class="mt-2.5 flex gap-2">
-                <span class="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Allow once</span>
-                <span class="rounded-lg border border-border px-3 py-1 text-xs font-medium">Deny</span>
+          <div class="grid p-4 text-[13px] leading-relaxed">
+            {cases.map((c, i) => (
+              <div data-case class="uc col-start-1 row-start-1 space-y-3" data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
+                <p class="anim ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground" style="--d:0ms">{c.ask}</p>
+                <div class="space-y-1.5 text-muted-foreground">
+                  {c.steps.map((t, k) => <p class="anim flex items-center gap-2" style={`--d:${600 + k * 550}ms`}><Icon name="check" class="size-3.5 shrink-0 text-primary" /> {t}</p>)}
+                </div>
+                {c.card ? (
+                  <div class="anim rounded-xl border border-primary/40 bg-primary/5 p-3" style={`--d:${600 + c.steps.length * 550 + 200}ms`}>
+                    <p class="font-medium text-foreground">{c.card}</p>
+                    <div class="mt-2.5 flex gap-2">
+                      <span class="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Allow once</span>
+                      <span class="rounded-lg border border-border px-3 py-1 text-xs font-medium">Deny</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="anim flex items-center gap-2 rounded-xl border border-border bg-muted/50 p-3 font-medium text-foreground" style={`--d:${600 + c.steps.length * 550 + 200}ms`}><Icon name="check" class="size-4 text-primary" />{c.done}</div>
+                )}
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -171,3 +188,31 @@ const faq = [
     </div>
   </section>
 </Site>
+
+<style>
+  .uc { visibility: hidden; opacity: 0; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+  .uc[data-on] { visibility: visible; opacity: 1; transition: opacity 0.45s ease 0.2s; }
+  .uc .anim { opacity: 0; transform: translateY(6px); }
+  .uc[data-on] .anim { opacity: 1; transform: none; transition: opacity 0.4s ease var(--d), transform 0.4s ease var(--d); }
+  @media (prefers-reduced-motion: reduce) { .uc, .uc[data-on], .uc[data-on] .anim { transition: none; } }
+</style>
+
+<script>
+  // The hero's use cases: show one, let its steps appear, then move to the next, over and over.
+  // Stops on its own when the tab is hidden, and never runs for people who asked for less motion.
+  const box = document.querySelector<HTMLElement>('[data-cases]');
+  if (box && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cs = [...box.querySelectorAll<HTMLElement>('[data-case]')], dots = [...box.querySelectorAll<HTMLElement>('[data-dot]')];
+    let i = 0, timer = 0;
+    const show = (n: number) => {
+      i = n % cs.length;
+      cs.forEach((c, k) => { if (k === i) { c.setAttribute('data-on', ''); c.removeAttribute('aria-hidden'); } else { c.removeAttribute('data-on'); c.setAttribute('aria-hidden', 'true'); } });
+      dots.forEach((d, k) => { d.classList.toggle('w-4', k === i); d.classList.toggle('bg-primary', k === i); d.classList.toggle('w-1.5', k !== i); });
+    };
+    const run = () => { clearInterval(timer); timer = window.setInterval(() => show(i + 1), 5200); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else run(); });
+    // Replay the first one's steps on load, then keep going.
+    cs[0].removeAttribute('data-on'); requestAnimationFrame(() => requestAnimationFrame(() => show(0)));
+    run();
+  }
+</script>
