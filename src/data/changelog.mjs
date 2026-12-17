@@ -1,6 +1,20 @@
 // What changed in each version, newest first. Add an entry here for every release (the Updates page and its "latest" check read this).
 export const CHANGELOG = [
   {
+    version: '0.1.0-beta.5', date: '17 December 2026',
+    summary: 'Sqiril Copilot is now a desktop app you download and open, and it can have apps added to it.',
+    groups: [
+      { t: 'New', items: [
+        'Installers for Windows, macOS (Apple silicon and Intel) and Linux. Download one from the install page, open it, and follow the setup guide. There is no command to run.',
+        'An Apps page in the control panel. Add-ons such as Word documents and Excel spreadsheets can be installed, turned off and removed there. An app only works in the folders you choose, and anything that changes a file asks first.',
+        'The Apps list on this site, and a guide for writing your own app.',
+      ] },
+      { t: 'Changed', items: [
+        'The one-line install scripts and `sqiril-copilot update` are gone. Download the newest installer instead; the app tells you when a new version is out.',
+      ] },
+    ],
+  },
+  {
     version: '0.1.0-beta.3', date: '15 December 2026',
     summary: 'More services to connect, and a one-step way to connect them.',
     groups: [

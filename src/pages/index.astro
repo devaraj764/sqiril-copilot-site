@@ -93,7 +93,7 @@ const stats = [
 
 const why = [
   { icon: 'lock', t: 'Your data stays home', d: 'Your memory, files and flows live in a folder on your computer. Page content a task needs goes only to your own coding agent.' },
-  { icon: 'monitor', t: 'Any computer', d: 'Windows, macOS and Linux, wherever Chrome and your coding agent run. One command installs it.' },
+  { icon: 'monitor', t: 'Any computer', d: 'Windows, macOS and Linux, wherever Chrome and your coding agent run. Download the installer, open it, and you are set up.' },
   { icon: 'terminal', t: 'Your AI, your choice', d: 'Use Claude Code, Codex, Gemini CLI, Antigravity or OpenCode with the sign-in you already have. No new subscription or API key.' },
   { icon: 'layers', t: 'It learns your sites', d: 'It works only in the tabs you allow, not your whole screen. What works once becomes a flow, and it remembers what matters to you.' },
 ];
@@ -190,13 +190,9 @@ const faq = [
         <p class="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs. <span class="font-medium text-foreground">Your memory, files and passwords stay on your computer</span>, there is no account to make, and it asks before it sends, buys or deletes anything. Free and open source, on Windows, macOS and Linux.
         </p>
-        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Download Sqiril Copilot</a>
-          <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium shadow-xs backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-muted">See what it does <Icon name="arrow" class="size-4" /></a>
-        </div>
-        <div class="mx-auto mt-8 max-w-2xl">
+        <div class="mx-auto mt-9 max-w-2xl">
           <DownloadButtons cards={false} />
-          <p class="mt-2 text-center text-xs text-muted-foreground">Windows, Mac and Linux. <a class="underline underline-offset-2" href={u('install/')}>All downloads and the step-by-step guide</a></p>
+          <p class="mt-2 text-center text-xs text-muted-foreground">Windows, Mac and Linux. <a class="underline underline-offset-2" href={u('install/')}>All downloads and the step-by-step guide</a> · <a class="underline underline-offset-2" href={u('features/')}>See what it does</a></p>
         </div>
       </div>
 

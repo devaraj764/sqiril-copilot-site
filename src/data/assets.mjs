@@ -3,10 +3,10 @@
 // Matching is by extension and an architecture word, so a small change in the naming does not break a button. The updater's own files
 // (.sig, .tar.gz, latest.json) and the old command-line package (.tgz) are never offered as a download.
 export const PLATFORMS = [
-  { id: 'mac-arm', os: 'mac', name: 'macOS', sub: 'Apple silicon (M1 or newer)' },
-  { id: 'mac-intel', os: 'mac', name: 'macOS', sub: 'Intel' },
-  { id: 'windows', os: 'windows', name: 'Windows', sub: '64-bit' },
-  { id: 'linux', os: 'linux', name: 'Linux', sub: '64-bit' },
+  { id: 'mac-arm', os: 'mac', name: 'macOS', title: 'macOS · Apple silicon', sub: 'M1 or newer' },
+  { id: 'mac-intel', os: 'mac', name: 'macOS', title: 'macOS · Intel', sub: 'Older Macs' },
+  { id: 'windows', os: 'windows', name: 'Windows', title: 'Windows', sub: '64-bit' },
+  { id: 'linux', os: 'linux', name: 'Linux', title: 'Linux', sub: '64-bit, choose a package' },
 ];
 
 const OFFER = (n) => !/\.(sig|json|tgz|zip|sha256|txt)$|\.tar\.gz$/i.test(n);
