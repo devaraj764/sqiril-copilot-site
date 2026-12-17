@@ -51,11 +51,12 @@ An app should open files only inside the folders it was given. Sqiril passes the
 
 An app downloaded from the list is copied into Sqiril's data folder and run from there, so it cannot use any libraries except Node's own. Bundle yours into one file, for example with `esbuild` or `rolldown`. Sqiril's own builder does this for the apps it ships: in the Sqiril repository, `node scripts/build-apps.mjs <folder>` bundles each app, zips it with its `app.json` and icon, and writes an `index.json`.
 
-## Get it on the list
+## Where the list lives
 
-The list is the `apps/` folder of this site. Add a pull request to the [site repository](https://github.com/devaraj764/sqiril-copilot-site) with:
+The apps that come with Sqiril are built by its release workflow: each release bundles every app in `packages/core/apps`, zips it, and attaches the zips and an `apps-index.json` to the release on GitHub. Sqiril's Apps page reads the list from the newest release, and the [apps page](../../apps/) on this site shows the same list. Nothing is copied by hand.
 
-1. `public/apps/<id>/<id>-<version>.zip`, with `app.json` and the program at the top of the zip.
-2. An entry in `public/apps/index.json`: `id`, `name`, `version`, `description`, `author`, `license`, `homepage`, `minSqirilVersion`, `icon` (a `data:image/svg+xml;base64,…` address of the icon), `url` (relative to `index.json`), `sha256` of the zip and its `size`.
+The list has one entry per app: `id`, `name`, `version`, `description`, `author`, `license`, `homepage`, `minSqirilVersion`, `icon` (a `data:image/svg+xml;base64,…` address), `url` (the zip, next to the list), `sha256` and `size`.
 
-Sqiril downloads the zip, checks it against the `sha256`, checks that every file name stays inside the folder, and checks that `app.json` says the same id and version as the list, before it shows the install screen. The fingerprint proves the file is the one that was listed; it does not prove the program is safe, so a pull request is reviewed before it is merged.
+Sqiril downloads the zip, checks it against the `sha256`, checks that every file name stays inside the folder, and checks that `app.json` says the same id and version as the list, before it shows the install screen. The fingerprint proves the file is the one that was listed; it does not prove the program is safe.
+
+Until there is a place for other people's apps, put yours in a folder and install it from **Apps > An app from a folder**. To have an app shipped with Sqiril, open a pull request that adds it under `packages/core/apps` in the [Sqiril repository](https://github.com/devaraj764/SqirilCopilot).
