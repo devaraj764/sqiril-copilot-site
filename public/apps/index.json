@@ -1,0 +1,32 @@
+{
+  "apps": [
+    {
+      "id": "docx-manager",
+      "name": "Word documents",
+      "version": "1.0.0",
+      "description": "Lets the Copilot read, make and edit Word (.docx) files in the folders you choose.",
+      "author": "Sqiril",
+      "license": "MIT",
+      "homepage": "https://github.com/devaraj764/SqirilCopilot",
+      "minSqirilVersion": "0.1.0",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyYjU3OWEiLz48cGF0aCBkPSJNMTggMTJoMjBsMTAgMTB2MzBhMiAyIDAgMCAxLTIgMkgxOGEyIDIgMCAwIDEtMi0yVjE0YTIgMiAwIDAgMSAyLTJ6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTM4IDEydjEwaDEweiIgZmlsbD0iI2M5ZDZlYyIvPjxwYXRoIGQ9Ik0yMiAzMGgyME0yMiAzNmgyME0yMiA0MmgxMyIgc3Ryb2tlPSIjMmI1NzlhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=",
+      "url": "docx-manager/docx-manager-1.0.0.zip",
+      "sha256": "ffc92bd8e5aefc9c13a2a1463287477d9ff0749150f02ad5afd09ea2fcc1edf8",
+      "size": 129323
+    },
+    {
+      "id": "sheets-manager",
+      "name": "Excel spreadsheets",
+      "version": "1.0.0",
+      "description": "Lets the Copilot read, make and edit Excel (.xlsx) files in the folders you choose.",
+      "author": "Sqiril",
+      "license": "MIT",
+      "homepage": "https://github.com/devaraj764/SqirilCopilot",
+      "minSqirilVersion": "0.1.0",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyMTczNDYiLz48cmVjdCB4PSIxNCIgeT0iMTYiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzMiIgcng9IjMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTQgMjZoMzZNMTQgMzdoMzZNMjYgMTZ2MzJNMzggMTZ2MzIiIHN0cm9rZT0iIzIxNzM0NiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48cGF0aCBkPSJNMjYgMTZoMTJ2MTBIMjZ6IiBmaWxsPSIjY2ZlOGQ4Ii8+PC9zdmc+Cg==",
+      "url": "sheets-manager/sheets-manager-1.0.0.zip",
+      "sha256": "52f53ff2c8a88c414a56cc3fceba3d2bedf3db06d224195d90fc3996b9233f49",
+      "size": 134490
+    }
+  ]
+}
