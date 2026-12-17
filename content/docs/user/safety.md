@@ -1,7 +1,7 @@
 ---
 title: Safety, privacy and approvals
 parent: User guide
-nav_order: 8
+nav_order: 10
 description: What the Copilot does on its own, when it stops and asks you, and what stays on your computer.
 ---
 
@@ -96,9 +96,9 @@ You should not have to answer the same question every time. A card can be answer
 
 ## What stays on your computer
 
-The app itself sends no usage data anywhere. This website counts page visits and copied install commands with a cookie-free counter that stores no personal information; the app never contacts it.
+The app itself sends no usage data anywhere. This website counts page visits and downloads with a cookie-free counter that stores no personal information; the app never contacts it.
 
-Everything Sqiril stores lives in `~/.sqiril-copilot/`: the Brain database, site packs, your files, connector keys and the pairing token. Hybrid Brain's search runs locally; its model is downloaded once and then works offline.
+Everything Sqiril stores lives in `~/.sqiril-copilot/`: the Brain database, site packs, your files and connector keys. The app's connection token is kept in your system's password store when it can be. Hybrid Brain's search runs locally; its model is downloaded once and then works offline.
 
 The Copilot sends your task and the page content it needs to the coding agent you chose, the same as using that agent yourself. Everything it did is listed in [Activity]({% link user/tour.md %}#activity).
 
@@ -113,24 +113,24 @@ A web page, an email or a document can hide text aimed at the AI, such as "ignor
 
 If a card asks about something you did not ask for, press **Deny**.
 
-## Who can talk to the core
+## Who can talk to the app
 
-- The core listens on `127.0.0.1` only, with a random pairing token and checks of the page's origin and host, so websites cannot connect to it.
+- The app listens on `127.0.0.1` only, with a random token and checks of the page's origin and host, so websites cannot connect to it. The extension reaches it through Chrome's native messaging, so nothing has to be copied or pasted.
 - The extension acts only on tabs it opened or tabs you allowed.
 - Connector keys are never shown to the model.
 
 ## Things that can go wrong
 
-- **A page changes.** Sites change. A saved flow that stops matching is flagged, and the Copilot tries another way and reports what it found.
+- **A page changes.** Sites change. When a saved map stops matching, the Copilot finds another way and the map is repaired or marked as failing. See [Site packs and maps]({% link user/site-packs.md %}#keeping-maps-working).
 - **Your coding agent is not signed in or not installed.** The Copilot uses the agent you already have. It holds no AI key of its own.
 - **Chrome is closed.** The Copilot works in Chrome, so Chrome must be open and the extension connected. Watchers and reminders are checked only while it is.
 - **A hard page.** Pages drawn on a canvas, heavy single-page apps and blocked pages may need your help, or you can show it the steps once.
 - **Chrome's own pages and native dialogs.** It cannot drive `chrome://` pages or native file dialogs.
-- **Nothing is code-signed or store-reviewed yet.** The extension is loaded unpacked.
+- **Nothing is code-signed or store-reviewed yet.** The installers are not signed with an Apple or Microsoft certificate, and the extension is loaded unpacked.
 
 ## How fast and how costly
 
 - Each step is one call to your coding agent, so a task takes seconds to minutes and uses tokens from your plan. The control panel's [Usage page]({% link user/tour.md %}#usage) shows tokens and cost per day.
-- A saved flow is faster the second time, because it follows known steps.
+- A task saved as a map is faster the next time: its plain steps run in code, without a call to the AI for each one.
 
 If something looks wrong, see [Troubleshooting]({% link user/troubleshooting.md %}).

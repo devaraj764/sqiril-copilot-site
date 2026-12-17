@@ -85,9 +85,9 @@ Publishing stops and names the file when:
 - The Copilot reads the file only when it works on your site, at most once a day per site, over https, and without the user's cookies. A missing file is also remembered for a day. Development hosts and plain IP addresses never get one.
 - Your file counts only for your own site (its host and subdomains). Patterns for other hosts are dropped, and a flow that links to another site is dropped.
 - Flows must be the fixed test sentences. It is not code and it cannot run anything else.
-- The Copilot uses your flows, marks them as coming from your site, and shows when your tests last passed. A file whose tests last ran more than 30 days ago is marked as possibly out of date, so publish again when you deploy.
+- The Copilot adds your flows to its guide for your site as operations, marks them as coming from your site, and shows when your tests last passed. A file whose tests last ran more than 30 days ago is marked as possibly out of date, so publish again when you deploy.
 - It never overrides the user. The Copilot still asks before anything is bought, sent, posted or deleted.
-- A user can switch this off in **Settings** (**Use flows websites publish**), or for one site on the **Site packs** page. See [Site packs and flows]({% link user/site-packs.md %}) and [Safety and privacy]({% link user/safety.md %}).
+- A user can switch this off in **Settings** (**Use guides websites publish**), or for one site on the **Site packs** page. See [Site packs and maps]({% link user/site-packs.md %}) and [Safety and privacy]({% link user/safety.md %}).
 
 ## A second file: what you want flows for
 

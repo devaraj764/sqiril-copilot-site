@@ -1,7 +1,7 @@
 ---
 title: Settings
 parent: User guide
-nav_order: 10
+nav_order: 12
 ---
 
 # Settings
@@ -10,7 +10,7 @@ nav_order: 10
 1. TOC
 {:toc}
 
-Two pages of the control panel hold the settings. **Models & agents** (System group) chooses what does the thinking. **Settings** has a few switches for what the Copilot does on web pages. Memory has its own page: see [The Brain]({% link user/brain.md %}#memory-settings).
+Two pages of the control panel hold the settings. **Models & agents** chooses what does the thinking. **Settings** › **General** has a few switches for what the Copilot does on web pages. Memory has its own page: see [The Brain]({% link user/brain.md %}#memory-settings).
 
 ## Models & agents: how should it think?
 
@@ -45,21 +45,21 @@ The model is not chosen on this page. In the chat's side panel, the box next to 
 
 You can also switch the agent from that panel, in the menu titled "AI model". **Set up agents...** opens Settings.
 
-## On web pages (the Settings page)
+## On web pages (Settings › General)
 
-Two switches. They save the moment you flip them. Both are on by default.
+Four switches. They save the moment you flip them.
 
-- **Selection bar**: select text on any page to Ask, Explain, Summarize, Translate or Fact-check it in a small card, or send it to the chat. Also in the right-click menu.
-- **Use flows websites publish**: when the Copilot works on a site that publishes a guide and flows for Sqiril (at `/.well-known/sqiril.json`), it reads it, at most once a day and without your cookies. Its flows show up under `/flows`, and you choose which to add.
+- **Selection bar** (on): select text on any page to Ask, Explain, Summarize, Translate or Fact-check it in a small card, or send it to the chat. Also in the right-click menu.
+- **Use guides websites publish** (on): when the Copilot works on a site that publishes a guide for Sqiril (at `/.well-known/sqiril.json`), it reads it, at most once a day and without your cookies. Its tasks are listed with the ones in your own guide for that site.
+- **Check each site's rules for automation limits** (on): see [Sites that limit automation]({% link user/site-rules.md %}).
+- **Let the Copilot run short scripts** (off): for a task that repeats over many pages or items, the Copilot may write a short script that clicks and reads in a loop. It runs in a sealed sandbox with no access to your files or network, and every post, send, buy or delete still asks you.
+
+The same page has **Run setup again**, which opens the first-run setup. Nothing is reset.
 
 ## Memory and Hybrid Brain
 
-These moved to the **Memory** page: the learning switches, saving researched pages, tidying up, deleting everything, and the Hybrid Brain card with its model and unload time. See [The Brain]({% link user/brain.md %}#memory-settings).
+These are on the **Memory** tab of **Brain & memory**: the learning switches, saving researched pages, tidying up, deleting everything, and the Hybrid Brain card with its model and unload time. See [The Brain]({% link user/brain.md %}#memory-settings).
 
 ## Always your call
 
 A note on the Settings page says the Copilot asks for your approval before purchases, sending messages, posting or deleting, and that this cannot be turned off. See [Safety, privacy and approvals]({% link user/safety.md %}).
-
-## Settings the page does not show
-
-The core stores a few more values, such as whether to update automatically. This version of the control panel has no switch for them, so this guide does not describe them.

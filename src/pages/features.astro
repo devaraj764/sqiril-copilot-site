@@ -44,7 +44,7 @@ const groups: Group[] = [
       { t: 'General', d: 'Everyday browsing and questions. It is the only mode that can run terminal commands, and each command asks first.' },
       { t: 'Research (/research)', d: 'Investigates a question across several independent sources, opens the real pages, compares them and notes where they disagree. It is read-only: no commands, uploads, form filling or reminders.' },
       { t: 'Work (/work)', d: 'For email, docs, sheets, tickets, dashboards and calendars. It checks names, dates and amounts before typing them and never guesses a recipient. No terminal commands.' },
-      { t: 'Teach (/teach, /record)', d: 'You show it a task once, or it explores a site read-only, and it saves what it learned as a guide and flows. No commands, uploads or reminders.' },
+      { t: 'Teach (/teach, /record)', d: 'You show it a task once, or it explores a site read-only, and it saves what it learned as a guide and maps. No commands, uploads or reminders.' },
     ],
   },
   {
@@ -52,7 +52,7 @@ const groups: Group[] = [
     items: [
       { t: 'Recurring reminders', d: 'Ask for something to be done every day or every week. Sqiril reminds you when it is due and you start it with one click. It never starts a task by itself.', use: '"Every Monday, check my invoices page for new ones."' },
       { t: 'Page watchers', d: 'Ask it to tell you when a price drops below a number or when a page changes. Each watcher is checked in the background, with no AI, while Chrome is open and connected, and you get a Chrome notification when it triggers.', use: '"Tell me when this flight drops below 400."' },
-      { t: 'Saved flows', d: 'A task that worked and is worth repeating becomes a flow on that site. Later runs follow the flow instead of working it out again, and a flow that starts failing is flagged and repaired.' },
+      { t: 'Maps, made as it works', d: 'A task that worked becomes a map on that site: its steps written down. The next time you ask for the same thing it follows the map instead of working the page out again, and a map that starts failing is flagged and repaired.' },
       { t: 'Edit and convert documents', d: 'Open Word, Excel, PowerPoint, PDF, Markdown and CSV in the control panel, switch to Edit, change a paragraph or a cell and save. Convert a PDF to Word, Markdown, text or a web page, or a Word file to PDF. The first version is kept, and the Copilot asks once whether to edit your original or a copy.', use: '"Turn this PDF into Word."' },
       { t: 'My files', d: 'Keep your résumé, ID photo or cover letter with a note on each. The Copilot sees names and notes, never contents, and attaches one only after you approve.' },
     ],
@@ -79,10 +79,9 @@ const groups: Group[] = [
     ],
   },
   {
-    id: 'knowledge', icon: 'globe', title: 'Sites, flows and connectors', lead: 'How it gets faster and steadier on the sites you use.',
+    id: 'knowledge', icon: 'globe', title: 'Sites, maps and connectors', lead: 'How it gets faster and steadier on the sites you use.',
     items: [
-      { t: 'Site packs', d: 'What Sqiril knows about one website: a guide, tips learned from tasks that worked, flows and URL shortcuts. Read, edit or switch off any of it.' },
-      { t: 'Flows you can resume', d: 'A flow is a list of steps for a task on a site. If a run is interrupted, a Resume card picks it up, even after a restart. Flow health flags flows that have started failing.' },
+      { t: 'Site packs', d: 'What Sqiril knows about one website: a guide, tips learned from tasks that worked, maps and URL shortcuts. Read, edit or switch off any of it.' },
       { t: 'Show me', d: 'When it cannot work something out, it asks you to do it once, records your real clicks and keys, and plays them back later.' },
       { t: 'Connectors', d: 'Use a service through its API instead of its website. The Copilot walks you through getting a key; the key is stored on your computer and the model never sees it.' },
     ],
@@ -100,7 +99,7 @@ const groups: Group[] = [
   {
     id: 'agents', icon: 'terminal', title: 'Connect your coding agent', lead: 'Sqiril is also an MCP server, so tools you already use can drive your browser.',
     items: [
-      { t: 'Claude Code, Codex, Antigravity, OpenCode', d: 'The control panel shows a ready-to-copy command for each, with a token. Any other MCP-capable agent can connect with a URL and the same token.', more: 'developer/agents/' },
+      { t: 'Claude Code, Codex, Antigravity, OpenCode', d: 'The setup adds Sqiril\'s browser tools to the ones it finds on your computer, and the app shows a ready-to-copy command with a token for the rest. Any other MCP-capable agent can connect with a URL and the same token.', more: 'developer/agents/' },
       { t: 'A skill that teaches the agent', d: 'Sqiril installs a skill so the agent knows when to use the browser tools and how to write tests in the project\'s .sqiril folder.' },
       { t: 'Locked to this computer', d: 'The tool server listens on your computer only and needs the token. Which tools each Copilot mode can use is enforced there, not just suggested to the AI.' },
     ],
@@ -118,7 +117,7 @@ const groups: Group[] = [
   },
 ];
 ---
-<Site title="Features: Sqiril Copilot" description="Every Sqiril Copilot feature explained: the Copilot in your own Chrome, the Brain, Hybrid Brain search by meaning, site packs, flows and connectors.">
+<Site title="Features: Sqiril Copilot" description="Every Sqiril Copilot feature explained: the Copilot in your own Chrome, the Brain, Hybrid Brain search by meaning, site packs, maps and connectors.">
   <section class="relative overflow-hidden border-b border-border/60">
     <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
     <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-pink/12 to-transparent blur-[120px]"></div>
@@ -165,7 +164,7 @@ const groups: Group[] = [
           <h2 class="text-xl font-semibold tracking-tight">Ready to try it?</h2>
           <p class="mt-2 text-muted-foreground">Install Sqiril Copilot, or read the step-by-step guides.</p>
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href={u('install/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
+            <a href={u('download/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
             <a href={u('user/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/80 px-4 text-sm font-medium transition hover:bg-muted">User guide</a>
           </div>
         </div>

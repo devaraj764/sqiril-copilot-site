@@ -1,7 +1,7 @@
 ---
 title: Backup, updates and problem reports
 parent: User guide
-nav_order: 11
+nav_order: 13
 ---
 
 # Backup, updates and problem reports
@@ -10,22 +10,22 @@ nav_order: 11
 1. TOC
 {:toc}
 
-Open **Updates & data** in the System group. It has three parts: Updates, Move your data and Problem reports. This page also says where your data lives.
+Open **Settings** › **Updates & data**. It has three parts: Updates, Move your data and Problem reports. This page also says where your data lives.
 
 ## Where your data lives
 
 Everything is in one folder on your computer: `~/.sqiril-copilot`. If the `SQIRIL_DATA` environment variable is set, that folder is used instead. Inside:
 
 - `sqiril.db`: the Brain, settings, and usage totals.
-- `site-packs/`: one folder per website, with its flows, shortcuts and tips.
-- `recordings/`: what you recorded.
+- `site-packs/`: one folder per website, with its guide, maps, tips and shortcuts.
+- `recordings/`: what you [showed the Copilot]({% link user/show-me.md %}).
 - `my-files/`: the files in [My files]({% link user/my-files.md %}).
 - `schedules.json` and `watches.json`: reminders and page watchers.
 - `activity.jsonl`: the activity log.
 - `problems.json`: recorded problems.
-- `flow-run.json`: an unfinished flow, for Resume.
+- `apps/`, `mcp-servers.json` and `connectors.json`: apps you installed from a folder, MCP servers and connector keys.
 
-Back up by copying the folder while the Copilot is stopped. Chats are in the database, too. See [Safety and privacy]({% link user/safety.md %}).
+Back up by copying the folder after choosing **Quit** from the tray icon. Chats are in the database, too. See [Safety and privacy]({% link user/safety.md %}).
 
 ## Move your data
 
@@ -37,13 +37,13 @@ Import adds to what you already have, skips rows it cannot read, and accepts onl
 
 ## Updates
 
-When you open the control panel or Chrome's side panel, the Copilot asks GitHub which release is newest (it fetches only the version number) and asks again every 6 hours while it stays open. If a newer one exists, a bar appears at the top of both panels with a link to what changed. "Later" hides it for that version.
+The app updates itself. Each time it starts it checks GitHub for a newer version, and if there is one it asks: **Install and restart**, or **Later**. Updates are signed, and the app checks the signature before installing. Your data and settings are kept.
 
-The desktop app does the updating. It checks for a newer version and asks before it installs: **Install and restart**, or **Later**. To check by hand, choose **Check for updates** from the Sqiril Copilot icon in the tray (the menu bar on a Mac). Your data and settings are kept. Then reload the extension in `chrome://extensions`.
+To check at any time, choose **Check for updates** from the Sqiril Copilot icon in the tray (the menu bar on a Mac). If the extension changed, reload it in `chrome://extensions` afterwards.
 
 ## Problem reports
 
-The core keeps a short list of its own crashes and errors, at most 20, newest first, with repeats counted. It is not a log of the pages you visit.
+The app keeps a short list of its own crashes and errors, at most 20, newest first, with repeats counted. It is not a log of the pages you visit.
 
 Personal details are removed before an entry is stored: your home folder becomes `~`, email addresses become `<email>`, web addresses keep only the site (no path or query), and long tokens become `<token>`. Each entry keeps at most 8 lines of stack.
 
@@ -51,6 +51,6 @@ Personal details are removed before an entry is stored: your home folder becomes
 
 ## Maintenance
 
-The **Memory** page has **Tidy up memory** (merges duplicates and tidies the graph) and **Delete everything**, which empties the Brain. Site packs has per-site delete buttons. See [The Brain]({% link user/brain.md %}).
+The **Memory** tab of **Brain & memory** has **Tidy up memory** (merges duplicates and tidies the graph) and **Delete everything**, which empties the Brain. Site packs has per-site delete buttons. See [The Brain]({% link user/brain.md %}).
 
-For setup problems, open **Health** in the control panel. See [Troubleshooting]({% link user/troubleshooting.md %}).
+For setup problems, open **Health & activity** in the control panel. See [Troubleshooting]({% link user/troubleshooting.md %}).

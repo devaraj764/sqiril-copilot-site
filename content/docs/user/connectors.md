@@ -1,10 +1,11 @@
 ---
-title: Connectors
+title: Connectors and MCP servers
 parent: User guide
 nav_order: 3
+description: Use a service through its API, add tools from other MCP servers, and let your coding agents use Sqiril.
 ---
 
-# Connectors
+# Connectors and MCP servers
 {: .no_toc }
 
 1. TOC
@@ -28,7 +29,7 @@ What to expect:
 
 ## Connect a service
 
-There are 33 ready-made connectors (GitHub, GitLab, Slack, Notion, Linear, Stripe, Netlify, Resend, Supabase and more), all for services that give you a plain key or token. Any other API with a key can be added as a custom connector.
+Open **Connectors** in the Tools group of the control panel. There are 33 ready-made connectors (GitHub, GitLab, Slack, Notion, Linear, Stripe, Netlify, Resend, Supabase and more), all for services that give you a plain key or token. Any other API with a key can be added as a custom connector.
 
 **Already have the key?** Press **View guide** on a service, paste the key into the box at the bottom and press **Save and test**. That is one step: the key is saved on your computer, never goes through the chat or the model, and the service is tested right away.
 
@@ -40,3 +41,22 @@ Chrome only opens the side panel after a click inside Chrome. If the panel does 
 ## Where the key goes
 
 You type the key into a masked box in the chat. It goes straight to `~/.sqiril-copilot/connectors.json`, readable by your user only. The model never sees it: it is added to a request only by the `api_request` tool, and scrubbed from every response before the model reads it. For headless use set `SQIRIL_CONNECTOR_<ID>` instead (for example `SQIRIL_CONNECTOR_GITHUB`); it wins over the file and nothing is written.
+
+## Other MCP servers
+
+MCP is a common way for AI tools to offer their abilities. Open **MCP servers** in the Tools group to give the Copilot tools from other MCP servers. You can add up to 10.
+
+- **A web address**, such as `https://example.com/mcp`. Paste a token, or leave it empty and press **Sign in**.
+- **A program on this computer**, started with a command such as `npx -y @scope/some-mcp-server`. Put keys in its environment variables, not in the command. It runs as you, starts when the Copilot first uses it, and stops after a quiet spell.
+- **Import from Claude Code or Claude Desktop** copies servers you already set up there. Only their server lists are read and nothing in those files is changed. Servers added through claude.ai itself (Gmail, Notion, Slack and so on) are not in those files and cannot be imported yet.
+
+Press **Test** to connect once and see the server's tools. **Every tool starts switched off**: switch on the ones you want. Each call asks you first, unless the server marks the tool read-only and you turned on **Trust this server's read-only marks**. After the Copilot has read web pages in a task, the first call to a server always asks. Tokens and variable values stay on your computer and are never shown to the AI. Nothing is sent to a server from a task that used a private tab.
+
+## Let your coding agents use Sqiril
+
+This is the other direction: your coding agent (Claude Code, Codex and others) uses Sqiril to open pages, click and test a web app in your Chrome.
+
+- **During setup**, the switch **Let my coding agents use Sqiril too** adds Sqiril's browser tools to Claude Code, Codex, Antigravity and OpenCode when they are on your computer. Turn it off to take them back out. Restart an agent that was already running.
+- **Later**, open **Models & agents** and press **Use Sqiril from your coding agent**. It installs the tools into each agent, and has a manual setup for any other MCP agent.
+
+Sending, buying, posting and deleting still wait for your approval. Web developers: see the [developer guide]({% link developer/agents.md %}).

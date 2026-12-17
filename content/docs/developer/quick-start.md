@@ -14,7 +14,7 @@ From nothing to a committed, passing test.
 
 ## 1. Install and pair
 
-Sqiril Copilot needs Chrome. Download the app for your system from the [download page](../../install/) and open it: it starts the core and opens the control panel. Then load the Chrome extension and pair it, as in [Getting started]({% link getting-started.md %}). You need to do this once. After that, keep the app running and Chrome open whenever you test.
+Sqiril Copilot needs Chrome. Download the app for your system from the [download page](../../download/) and open it: it starts the core and opens the control panel. Then load the Chrome extension and pair it, as in [Getting started]({% link getting-started.md %}). You need to do this once. After that, keep the app running and Chrome open whenever you test.
 
 {: .note }
 The `sqiril-copilot` command used in this guide (for example `sqiril-copilot test`) is not installed by the app. For now, run it from a clone of the [repository](https://github.com/devaraj764/SqirilCopilot): run `npm ci` once, then `node packages/cli/bin/sqiril-copilot.js test` (it needs Node 24 or newer). Wherever this guide says `sqiril-copilot`, that is the command.

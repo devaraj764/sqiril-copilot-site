@@ -1,7 +1,7 @@
 ---
 title: My files
 parent: User guide
-nav_order: 6
+nav_order: 7
 ---
 
 # My files

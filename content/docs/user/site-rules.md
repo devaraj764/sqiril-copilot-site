@@ -1,7 +1,7 @@
 ---
 title: Sites that limit automation
 parent: User guide
-nav_order: 8
+nav_order: 9
 description: Many websites forbid bots in their rules. How Sqiril warns you, what it checks by itself, and how to stay on the safe side.
 ---
 

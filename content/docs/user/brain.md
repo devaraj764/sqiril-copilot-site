@@ -80,7 +80,7 @@ The vectors are stored in the same SQLite database as everything else. There is 
 
 - About 130 MB of disk for the search engine plus the model.
 - Internet only once, for the download. Searching works offline.
-- Node.js 24 or newer with npm (the installer sets these up for you), on Windows, macOS or Linux, 64-bit. No graphics card needed.
+- npm on your computer (it comes with Node.js), because the search engine is installed with it. Windows, macOS or Linux, 64-bit. No graphics card needed.
 
 ### Memory setting
 

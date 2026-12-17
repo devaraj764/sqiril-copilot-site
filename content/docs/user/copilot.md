@@ -29,6 +29,8 @@ While it works you can type another message to correct it, or press **Stop**. If
 
 The extension acts only on **tabs it opened, or tabs you pressed Allow on**. Your other tabs are not visible to it.
 
+A task you have done before on a site is often faster the next time, because Sqiril saved it as a map. See [Site packs and maps]({% link user/site-packs.md %}#maps).
+
 ## Who has the tab
 
 You can always tell when the Copilot is working in a tab, and take it back.
@@ -138,7 +140,7 @@ Switch with the mode menu in the chat, or with a slash command. Add a task after
 - **General**: everyday browsing and questions. The only mode that can run terminal commands, and each one asks first.
 - **Research**: reads several sources, compares them and cites each. Read-only: no terminal, uploads, keyboard form filling, reminders or saving to memory.
 - **Work**: email, docs, sheets, tickets and dashboards. Checks names, dates and amounts, and asks before sending, sharing, deleting or changing shared data. No terminal.
-- **Teach**: you show it a task once, or it explores, and it saves a guide. No terminal, uploads or reminders. See [Record a flow]({% link user/record-a-flow.md %}).
+- **Teach**: you show it a task once, or it explores, and it saves a guide. No terminal, uploads or reminders. See [Show it a task once]({% link user/show-me.md %}).
 
 A mode removes tools; it is not only advice. The Copilot is not even shown the tools a mode does not allow.
 
@@ -156,9 +158,10 @@ Type `/` in the chat to see the list. Press Tab to complete.
 - `/solo <task>`: run a task without sending the chat history.
 - `/compact`: shrink a long chat into short notes to save tokens.
 - `/explain-sitemap [focus]`: explain how the current site is laid out.
-- `/flows` and `/find-flow <task>`: list or find flows for the current site (https sites only).
 - `/activity` and `/activity clear`: see or erase the activity log.
-- `/help`: list the commands, including flow commands from the site you are on.
+- `/help`: list the commands.
+
+In a new chat, the suggestions under the message box include tasks from the guide of the site you are on.
 
 ### Settings from the chat
 
@@ -167,6 +170,6 @@ These are for you to type. The Copilot itself has no tool to read or change sett
 - `/status`: the coding agent, model and mode in use, whether Hybrid Brain is on, which connectors are connected, and how many reminders you have.
 - `/agent` lists the coding agents and which are installed; `/agent codex` switches to one for your next message.
 - `/model` lists the current agent's models; `/model <name>` picks one (part of the name is enough) and `/model default` goes back to the agent's own setting.
-- `/settings [page]`: open the control panel on Settings, or on `ai` (Models & agents), `brain`, `memory`, `reminders`, `connectors`, `packs`, `files`, `usage`, `mcp`, `updates`, `setup`, `health` (Health & activity) or `webtest`.
+- `/settings [page]`: open the control panel on Settings, or on `ai` (Models & agents), `brain`, `memory`, `reminders`, `connectors`, `mcpservers`, `packs`, `files`, `usage`, `mcp` (coding agents), `updates`, `setup`, `health` (Health & activity), `webtest` or `overview`.
 
-`/agent` and `/model` wait while a task is running. Everything else (Hybrid Brain, memory, connector keys, site packs, Connect MCP) is changed in the control panel.
+`/agent` and `/model` wait while a task is running. Everything else (Hybrid Brain, memory, connector keys, MCP servers, apps, site packs) is changed in the control panel.

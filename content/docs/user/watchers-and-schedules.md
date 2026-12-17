@@ -1,7 +1,7 @@
 ---
 title: Watchers and schedules
 parent: User guide
-nav_order: 7
+nav_order: 8
 ---
 
 # Watchers and schedules
@@ -34,7 +34,7 @@ The Copilot shows what it will watch and how often, and waits for your approval.
 
 ### How often, and how you hear
 
-Choose Every 15 minutes, Hourly, Every 6 hours or Daily. The default is hourly. The core checks what is due every half minute while Chrome is connected, reads the page in a hidden tab with your normal sign-ins, and uses no AI. A condition notifies once when it becomes true, not on every check. A change watcher notifies on every change. If a check fails, you get one "Could not check" notice.
+Choose Every 15 minutes, Hourly, Every 6 hours or Daily. The default is hourly. The app checks what is due every half minute while Chrome is connected, reads the page in a hidden tab with your normal sign-ins, and uses no AI. A condition notifies once when it becomes true, not on every check. A change watcher notifies on every change. If a check fails, you get one "Could not check" notice.
 
 ### Manage them
 
@@ -44,7 +44,7 @@ On the **Reminders & watchers** page you can change how often, press **Check now
 
 - At most 30 watchers.
 - Only http and https pages. Private tabs cannot be watched.
-- Chrome must be running and connected, and the core must be running. Nothing is checked while they are off.
+- Chrome must be running and connected, and the Sqiril Copilot app must be running (it stays in the tray when you close its window). Nothing is checked while they are off.
 - A number watcher needs a number in the chosen part of the page.
 
 ## Reminders (recurring tasks)
