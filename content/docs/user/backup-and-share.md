@@ -37,9 +37,9 @@ Import adds to what you already have, skips rows it cannot read, and accepts onl
 
 ## Updates
 
-When you open the control panel or Chrome's side panel, the Copilot asks GitHub which release is newest (it fetches only the version number) and asks again every 6 hours while it stays open. If a newer one exists, a bar appears at the top of both panels with the command to copy and a link to what changed, and **Updates & data** in the side menu shows a **New** badge. **Later** hides the bar for that version. **Check now** asks GitHub at any time.
+When you open the control panel or Chrome's side panel, the Copilot asks GitHub which release is newest (it fetches only the version number) and asks again every 6 hours while it stays open. If a newer one exists, a bar appears at the top of both panels with a link to what changed. "Later" hides it for that version.
 
-The Copilot cannot replace itself while it runs, so you update from a terminal. Run `sqiril-copilot update`: it installs the newest version, restarts the Copilot if it was running, and keeps your data and settings. Then reload the extension in `chrome://extensions`. `sqiril-copilot update --force` reinstalls the version you have. The first beta has no update command; run the installer from the install page once instead. What changed in each version is on the Updates page of this site.
+The desktop app does the updating. It checks for a newer version and asks before it installs: **Install and restart**, or **Later**. To check by hand, choose **Check for updates** from the Sqiril Copilot icon in the tray (the menu bar on a Mac). Your data and settings are kept. Then reload the extension in `chrome://extensions`.
 
 ## Problem reports
 

@@ -1,6 +1,6 @@
 # Sqiril Copilot website
 
-The public site for Sqiril Copilot: landing page, features, install page and docs (Astro + Starlight). Meant for GitHub Pages at
+The public site for Sqiril Copilot: landing page, features, download page and docs (Astro + Starlight). Meant for GitHub Pages at
 https://devaraj764.github.io/sqiril-copilot-site/. It is a copy of the Sqiril Browser site, rewritten for the Copilot.
 
 ## What lives where

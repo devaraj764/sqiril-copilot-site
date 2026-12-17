@@ -2,7 +2,7 @@
 // The landing page. Every claim here is in the user guide (content/docs/user); keep them in step.
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import CmdBlock from '../components/CmdBlock.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
 import { VERSION } from '../data/site.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -191,13 +191,12 @@ const faq = [
           Tell it what you want. Sqiril Copilot clicks, types and fills in forms in your signed-in Chrome tabs. <span class="font-medium text-foreground">Your memory, files and passwords stay on your computer</span>, there is no account to make, and it asks before it sends, buys or deletes anything. Free and open source, on Windows, macOS and Linux.
         </p>
         <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Install Sqiril Copilot</a>
+          <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"><Icon name="download" class="size-4" /> Download Sqiril Copilot</a>
           <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-6 text-sm font-medium shadow-xs backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-muted">See what it does <Icon name="arrow" class="size-4" /></a>
         </div>
         <div class="mx-auto mt-8 max-w-2xl">
-          <CmdBlock cmd="curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh" data-not-os="windows" />
-          <CmdBlock cmd="irm https://devaraj764.github.io/sqiril-copilot-site/install.ps1 | iex" data-for-os="windows" hidden />
-          <p class="mt-2 text-xs text-muted-foreground">One command. It sets up everything, including Node.js. <a class="underline underline-offset-2" href={u('install/')}>Step-by-step guide</a></p>
+          <DownloadButtons cards={false} />
+          <p class="mt-2 text-center text-xs text-muted-foreground">Windows, Mac and Linux. <a class="underline underline-offset-2" href={u('install/')}>All downloads and the step-by-step guide</a></p>
         </div>
       </div>
 
@@ -531,13 +530,9 @@ const faq = [
     <div class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground shadow-xl sm:px-12">
       <div class="bg-dots pointer-events-none absolute inset-0 opacity-20"></div>
       <h2 class="relative text-balance text-3xl font-semibold tracking-tight sm:text-5xl">Give it the next boring task.</h2>
-      <p class="relative mx-auto mt-4 max-w-xl text-pretty text-white/90">Install in a couple of minutes. It runs on your computer, uses the coding agent you already have, and asks before anything that matters.</p>
-      <div class="relative mx-auto mt-8 flex max-w-lg items-center gap-2 rounded-xl bg-black/25 py-2 pl-4 pr-2 text-left font-mono text-sm">
-        <span class="flex-1 truncate">curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh</span>
-        <button type="button" data-copy="curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh" class="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium transition hover:bg-white/25"><Icon name="copy" class="size-3.5" /><span>Copy</span></button>
-      </div>
+      <p class="relative mx-auto mt-4 max-w-xl text-pretty text-white/90">Download it and be set up in a couple of minutes. It runs on your computer, uses the coding agent you already have, and asks before anything that matters.</p>
       <div class="relative mt-8 flex flex-wrap justify-center gap-3">
-        <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#16120f] shadow-lg transition hover:-translate-y-0.5">Install guide <Icon name="arrow" class="size-4" /></a>
+        <a href={u('install/')} class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#16120f] shadow-lg transition hover:-translate-y-0.5">Download and install guide <Icon name="arrow" class="size-4" /></a>
         <a href={u('features/')} class="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-medium text-white transition hover:bg-white/10">All features</a>
       </div>
     </div>
