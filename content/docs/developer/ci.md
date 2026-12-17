@@ -17,7 +17,7 @@ Sqiril Copilot has no headless mode and no ready-made CI action. Loading the ext
 
 ## What a job needs
 
-1. `sqiril-copilot` installed (the one-line installer on the install page also adds Node.js).
+1. The `sqiril-copilot` command (the app does not install it: run it from a clone of the repository, as in the [Quick start]({% link developer/quick-start.md %}), with Node 24 or newer).
 2. Chrome with a display (a real one or a virtual one), with the extension loaded and paired.
 3. The core running (`sqiril-copilot --no-open`).
 4. Your app running, and reachable at the address in `start:`.

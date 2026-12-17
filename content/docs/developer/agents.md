@@ -22,7 +22,7 @@ The core must be running and Chrome must be open with the extension paired. An a
 
 ## Connect it
 
-Open the control panel (`sqiril-copilot`) and go to **Connect MCP**.
+Open the Sqiril Copilot app (it opens the control panel) and go to **Connect MCP**.
 
 **One click.** For Claude Code, Codex, Antigravity and OpenCode there is a card with **Install for ...**. It turns the connection on, registers the MCP server `sqiril` with that agent and writes the `sqiril-browser` skill into the agent's skills folder. Restart the agent if it was running. **Disable** removes both again. The card says whether the agent was found on your computer.
 
