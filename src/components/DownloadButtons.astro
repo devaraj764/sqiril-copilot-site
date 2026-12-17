@@ -1,0 +1,98 @@
+---
+// Download buttons. The newest GitHub release is read in the visitor's browser, so a new release shows up without rebuilding the site:
+// the main button is the installer for this visitor's system; the cards list every system. With no installers published (or GitHub not
+// reachable) every link goes to the releases page and the status line says so. Matching rules live in src/data/assets.mjs.
+import Icon from './Icon.astro';
+import { PLATFORMS } from '../data/assets.mjs';
+import { REPO } from '../data/site.mjs';
+const { cards = true } = Astro.props;
+const releases = `${REPO}/releases/latest`;
+---
+<div data-downloads data-releases={releases} class="mx-auto w-full max-w-4xl">
+  <div class="flex flex-col items-center gap-2">
+    <a data-dl-main href={releases} class="inline-flex h-12 items-center gap-2.5 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 active:scale-[0.98]">
+      <Icon name="download" class="size-4" /><span data-dl-main-text>Download Sqiril Copilot</span>
+    </a>
+    <p data-dl-status class="min-h-5 text-center text-xs text-muted-foreground" aria-live="polite">Checking the newest version…</p>
+  </div>
+  {cards && (
+    <ul class="mt-6 grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
+      {PLATFORMS.map((p) => (
+        <li data-dl-card={p.id} data-os-card={p.os} class="rounded-2xl border border-border/80 bg-card p-4 shadow-xs data-[current]:border-primary/60 data-[current]:ring-1 data-[current]:ring-primary/30">
+          <p class="font-semibold tracking-tight">{p.name}</p>
+          <p class="text-xs text-muted-foreground">{p.sub}</p>
+          <div data-dl-files class="mt-3 grid gap-1.5">
+            <a href={releases} class="text-xs font-medium text-primary underline-offset-4 hover:underline">All downloads on GitHub</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<script>
+  import { PLATFORMS, pickAssets, detectOs, humanSize } from '../data/assets.mjs';
+  const API = 'https://api.github.com/repos/devaraj764/SqirilCopilot/releases/latest';
+  const KEY = 'sqiril-latest-release';
+
+  // One request per page and at most one every ten minutes per browser (GitHub allows 60 an hour without a key).
+  async function latest() {
+    try { const c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 600000) return c.data; } catch { /* no cache */ }
+    const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+    const j = await r.json();
+    const data = { tag: String(j.tag_name || ''), assets: (Array.isArray(j.assets) ? j.assets : []).map((a: any) => ({ name: a.name, url: a.browser_download_url, size: a.size })) };
+    try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* private mode */ }
+    return data;
+  }
+
+  // Apple silicon or Intel: only some browsers say. Unknown means Apple silicon (every Mac since late 2020), and the status line says where Intel is.
+  async function macArch() {
+    try { const h = await (navigator as any).userAgentData?.getHighEntropyValues?.(['architecture']); if (h?.architecture === 'x86') return 'intel'; } catch { /* not offered */ }
+    return 'arm';
+  }
+
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-downloads]'));
+  if (nodes.length) {
+    const os = detectOs(navigator.userAgent);
+    const setStatus = (t: string) => nodes.forEach((n) => { const s = n.querySelector('[data-dl-status]'); if (s) s.textContent = t; });
+    const setMain = (text: string, href: string) => nodes.forEach((n) => {
+      const a = n.querySelector<HTMLAnchorElement>('[data-dl-main]'), t = n.querySelector('[data-dl-main-text]');
+      if (a) a.href = href; if (t) t.textContent = text;
+    });
+    (async () => {
+      if (!os) setStatus('Sqiril Copilot is a desktop app. Open this page on a Windows, Mac or Linux computer to download it.');
+      let data;
+      try { data = await latest(); } catch {
+        setStatus(os ? 'Could not check the newest version. The button opens the downloads page on GitHub.' : 'Sqiril Copilot is a desktop app. Open this page on a Windows, Mac or Linux computer to download it.');
+        return;
+      }
+      const version = data.tag.replace(/^v/, '');
+      let any = false;
+      nodes.forEach((n) => n.querySelectorAll<HTMLElement>('[data-dl-card]').forEach((card) => {
+        const files = pickAssets(data.assets, card.dataset.dlCard || '');
+        const box = card.querySelector('[data-dl-files]'); if (!box || !files.length) return;
+        any = true; box.textContent = '';
+        for (const f of files) {
+          const a = document.createElement('a');
+          a.href = f.url; a.rel = 'noopener'; a.textContent = `${f.label}${f.size ? ` · ${humanSize(f.size)}` : ''}`;
+          a.className = 'inline-flex items-center rounded-lg border border-border bg-background/60 px-2.5 py-1.5 text-xs font-medium transition hover:bg-muted';
+          box.appendChild(a);
+        }
+      }));
+      const have = PLATFORMS.some((p) => pickAssets(data.assets, p.id).length);
+      if (!have) {
+        setMain('Downloads are not published yet', nodes[0].dataset.releases || '#');
+        setStatus(`The newest release (${version || 'none'}) has no installers yet. Watch the releases page on GitHub.`);
+        return;
+      }
+      if (!os) return;
+      const id = os === 'mac' ? ((await macArch()) === 'intel' ? 'mac-intel' : 'mac-arm') : os;
+      const main = pickAssets(data.assets, id)[0];
+      const name = PLATFORMS.find((p) => p.id === id)?.name || '';
+      if (!main) { setMain('See all downloads', nodes[0].dataset.releases || '#'); setStatus(`Version ${version} has no installer for ${name} yet.`); return; }
+      setMain(`Download for ${name}`, main.url);
+      setStatus(`Version ${version} · ${main.name}${main.size ? ` · ${humanSize(main.size)}` : ''}${os === 'mac' ? ' · On an Intel Mac, choose the Intel download below' : ''}`);
+    })();
+  }
+</script>

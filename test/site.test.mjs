@@ -25,3 +25,37 @@ test('Jekyll syntax becomes Starlight markdown', () => {
   assert.ok(out.includes(':::caution\nCareful.\n:::'));
   assert.ok(out.includes('`{% link x.md %}`'), 'raw text stays as written');
 });
+
+// Downloads: the buttons pick the installer of each system from the newest GitHub release.
+import { pickAssets, detectOs, humanSize, PLATFORMS } from '../src/data/assets.mjs';
+const gh = (n, size = 5_000_000) => ({ name: n, url: `https://github.com/devaraj764/SqirilCopilot/releases/download/v0.1.0/${n}`, size });
+const RELEASE = [
+  'Sqiril.Copilot_0.1.0_aarch64.dmg', 'Sqiril.Copilot_0.1.0_x64.dmg', 'Sqiril.Copilot_aarch64.app.tar.gz', 'Sqiril.Copilot_aarch64.app.tar.gz.sig',
+  'Sqiril.Copilot_0.1.0_x64-setup.exe', 'Sqiril.Copilot_0.1.0_x64-setup.exe.sig', 'Sqiril.Copilot_0.1.0_x64_en-US.msi',
+  'Sqiril.Copilot_0.1.0_amd64.AppImage', 'Sqiril.Copilot_0.1.0_amd64.deb', 'Sqiril.Copilot-0.1.0-1.x86_64.rpm', 'latest.json', 'sqiril-copilot.tgz',
+].map((n) => gh(n));
+
+test('downloads: each system gets its own installer, best first, and never the updater files or the old package', () => {
+  const names = (id) => pickAssets(RELEASE, id).map((a) => a.name);
+  assert.deepEqual(names('mac-arm'), ['Sqiril.Copilot_0.1.0_aarch64.dmg']);
+  assert.deepEqual(names('mac-intel'), ['Sqiril.Copilot_0.1.0_x64.dmg']);
+  assert.deepEqual(names('windows'), ['Sqiril.Copilot_0.1.0_x64-setup.exe', 'Sqiril.Copilot_0.1.0_x64_en-US.msi']);
+  assert.deepEqual(names('linux'), ['Sqiril.Copilot_0.1.0_amd64.AppImage', 'Sqiril.Copilot_0.1.0_amd64.deb', 'Sqiril.Copilot-0.1.0-1.x86_64.rpm']);
+  for (const p of PLATFORMS) for (const a of pickAssets(RELEASE, p.id)) assert.ok(!/\.(sig|json|tgz)$|tar\.gz$/.test(a.name), a.name);
+});
+
+test('downloads: a release with no installers (the old command-line package only) offers nothing, and so does a bad address', () => {
+  const old = [gh('sqiril-copilot.tgz', 1_170_000)];
+  for (const p of PLATFORMS) assert.deepEqual(pickAssets(old, p.id), [], p.id);
+  assert.deepEqual(pickAssets([{ name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'https://evil.example/x.dmg' }, { name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'javascript:alert(1)' }], 'mac-intel'), [], 'only github.com addresses');
+  assert.deepEqual(pickAssets(undefined, 'windows'), []); assert.deepEqual(pickAssets(RELEASE, 'nope'), []);
+});
+
+test('downloads: the visitor\'s system comes from the browser, and a phone or Chromebook gets none', () => {
+  assert.equal(detectOs('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15'), 'mac');
+  assert.equal(detectOs('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/150.0'), 'windows');
+  assert.equal(detectOs('Mozilla/5.0 (X11; Linux x86_64) Chrome/150.0'), 'linux');
+  for (const ua of ['Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/150.0 Mobile', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari', 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)', 'Mozilla/5.0 (X11; CrOS x86_64 15000.0) Chrome/150.0', '', 'curl/8']) assert.equal(detectOs(ua), null, ua);
+  assert.equal(humanSize(5_242_880), '5.0 MB'); assert.equal(humanSize(0), '');
+});
+

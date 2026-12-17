@@ -12,7 +12,7 @@ nav_order: 12
 
 ## The panel says it is not connected
 
-Check that the core is running (`sqiril-copilot status`; start it with `sqiril-copilot start`), then open the control panel in Chrome: the extension pairs again by itself. If it was paired with another copy of Sqiril, press **Pair this Chrome** on the *Add the extension to Chrome* step of **Get started**, or use *Pair by hand instead* there.
+Check that Sqiril Copilot is running (its icon is in the tray, or the menu bar on a Mac; if it is not there, open Sqiril Copilot from your applications), then open the control panel in Chrome: the extension pairs again by itself. If it was paired with another copy of Sqiril, press **Pair this Chrome** on the *Add the extension to Chrome* step of **Get started**, or use *Pair by hand instead* there.
 
 ## The Connect button seems to do nothing
 
@@ -50,7 +50,7 @@ Only the Linux and Chrome combination is described here from the code. Other sys
 | Area | Where |
 |---|---|
 | Data folder (token, database, extension copy) | `~/.sqiril-copilot` (the home folder of your user, on every system) |
-| Extension folder to load in Chrome | `~/.sqiril-copilot/extension` (`sqiril-copilot extension` prints it) |
+| Extension folder to load in Chrome | `~/.sqiril-copilot/extension` (the setup shows it, with a **Show the folder** button) |
 | Failure screenshots and `Screenshot` steps | `~/Pictures/Sqiril Copilot` |
 | Opening the control panel | `xdg-open` on Linux, `open` on macOS, `start` on Windows |
 

@@ -25,44 +25,31 @@ Sqiril Copilot works in the Chrome you already use, so your sign-ins (Google inc
 
 ## Install
 
-Mac or Linux (Terminal):
+Download the app for your system from the [download page](../install/): Windows, macOS (Apple silicon or Intel) or Linux. The page picks the right one for you and lists the rest.
 
-```sh
-curl -fsSL https://devaraj764.github.io/sqiril-copilot-site/install.sh | sh
-```
+- **Mac:** open the `.dmg` and drag Sqiril Copilot to Applications.
+- **Windows:** run the installer.
+- **Linux:** make the AppImage executable and run it, or install the `.deb` or `.rpm`.
 
-Windows (PowerShell):
+{: .note }
+The installers are not signed with an Apple or Microsoft certificate yet, so the first time you open the app macOS or Windows may warn that it is from an unknown developer. On a Mac, Control-click the app and choose **Open**. On Windows, choose **More info**, then **Run anyway**.
 
-```powershell
-irm https://devaraj764.github.io/sqiril-copilot-site/install.ps1 | iex
-```
-
-The installer fetches Node.js for you if your computer does not have it, downloads Sqiril Copilot (about 1 MB), sets up the `sqiril-copilot` command and starts it. To start it again later, run `sqiril-copilot start`.
-
-`start` runs it in the background and gives the terminal back. The first start opens the control panel on the **Get started** guide (in Chrome when it is installed, otherwise in your default browser), and copies the extension to `~/.sqiril-copilot/extension`. The guide walks through the extension, choosing your coding agent, the Brain and optional connections.
+The app opens a short setup. It starts the core, shows the five clicks that add the extension to Chrome, lets you choose your AI, and adds Sqiril's browser tools to the coding agents it finds on your computer (you can turn that off on the same screen).
 
 ## Keep it running
 
 The chat in Chrome works while Sqiril Copilot runs.
 
-| Command | What it does |
-|---|---|
-| `sqiril-copilot start` | Runs it in the background |
-| `sqiril-copilot stop` | Stops it |
-| `sqiril-copilot status` | Running or not, the port, whether Chrome is connected |
-| `sqiril-copilot restart` | Stops and starts it |
-| `sqiril-copilot update` | Installs the newest version from GitHub and restarts it (`--force` reinstalls the same one) |
-| `sqiril-copilot logs` | Its recent output (`-f` keeps following) |
-| `sqiril-copilot autostart on` | Starts it whenever you log in (`off` undoes it) |
-| `sqiril-copilot` | Runs it in this terminal instead; Ctrl+C stops it |
-
-Start at login uses your system's own way: a systemd user service on Linux, a LaunchAgent on macOS, the Startup folder on Windows. No admin rights are needed. The **Get started** guide has the same switch. It needs an installed copy, not `npx`.
+- Closing the window hides it. Sqiril Copilot keeps running in the tray (the menu bar on a Mac), so reminders and watchers still work.
+- Choose **Open Sqiril Copilot** from the tray icon to bring the window back, **Check for updates** to look for a newer version, and **Quit** to stop it.
+- **Start at login** is a switch on the last screen of the setup.
 
 ## Add the extension
 
-1. Run `sqiril-copilot extension`. It prints the extension folder.
-2. In Chrome open `chrome://extensions` and turn on **Developer mode**.
-3. Press **Load unpacked** and choose that folder.
+The setup walks you through it:
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Press **Load unpacked** and choose the extension folder. The setup shows it and has a **Show the folder** button. On a Mac or Linux computer it is `~/.sqiril-copilot/extension`.
 
 {: .note }
 Chrome 156 ignores the `--load-extension` flag, so this manual step is needed for now.
