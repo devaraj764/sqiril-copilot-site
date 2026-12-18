@@ -52,3 +52,13 @@ Sqiril starts an app when the Copilot first needs it and stops it after a minute
 
 {: .warning }
 An app is a small program that runs on your computer. Sqiril starts it in a sandbox: it can read and change only its own files and the folders you chose, and it cannot start other programs. It can still use the internet, so install only apps you trust.
+
+## Site guides and plugins
+
+The Apps page also lists what makers publish on the [Sqiril site](/apps/), under the apps:
+
+- **Site guides** teach the Copilot how to use one website. Press **Get** to see which site it is for, then **Add**. It appears under Site packs.
+- **Plugins** connect the Copilot to another service through MCP. Press **Get** to see the address it connects to, or the program it runs, then **Add**. It appears under MCP servers with every tool off: turn on the tools you want there, and fill in any settings it needs.
+
+{: .warning }
+A plugin that runs a program is not sandboxed like an app: it runs with your access. Add it only if you trust its maker.
