@@ -10,19 +10,57 @@ import { VERSION } from '../data/site.mjs';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 
+const agents = ['Claude Code', 'Codex', 'Gemini CLI', 'Antigravity', 'OpenCode', 'Any model with your own key'];
+
+// What people ask for, by area. Each prompt is something the Copilot does today (see the user guide).
+const uses = [
+  { id: 'mail', icon: 'message', label: 'Email and calendar', prompts: ['Reply to Priya, say I signed, and attach the contract', 'Find every invoice email from March and list the amounts', 'Move my 3 pm call to Thursday and tell the attendees', 'Summarize the unread mail from my team'] },
+  { id: 'shop', icon: 'globe', label: 'Shopping and travel', prompts: ['Find the cheapest direct flight to Lisbon on the 14th', 'Compare these three laptops on price, weight and battery', 'Tell me when this price drops below 2,000', 'Add everything on this recipe to my grocery cart'] },
+  { id: 'forms', icon: 'file', label: 'Forms and admin', prompts: ['Fill in this expense form with my March receipts', 'Copy these 20 rows from the sheet into the CRM', 'Renew the domain and show me the price before paying', 'Every Monday, check my invoices page for new ones'] },
+  { id: 'research', icon: 'search', label: 'Research', prompts: ['/research What do reviewers say about this standing desk?', 'Read this paper and give me the three main findings', 'Which of these suppliers ship to Norway, with sources?', 'Track the news on this company and note what changed'] },
+  { id: 'files', icon: 'layers', label: 'Files and documents', prompts: ['Turn this report into a one-page Word summary', 'Resize the photos in Pictures/Trip and make one PDF', 'Read the PDFs in Downloads and fill in this table', 'Join these PDFs and remove the blank pages'] },
+  { id: 'dev', icon: 'code', label: 'For developers', prompts: ['Test the sign-up flow on localhost:3000 and report what breaks', 'Write a UI test for checkout and save it to .sqiril', 'Let Claude Code use my Chrome to check this bug', 'Open the staging dashboard and screenshot the error'] },
+];
+
+const modes = [
+  { t: 'General', cmd: '', d: 'Everyday browsing and questions. The only mode that can run terminal commands, and each one asks first.' },
+  { t: 'Research', cmd: '/research', d: 'Opens real pages across several sources, compares them and notes where they disagree. Read-only.' },
+  { t: 'Work', cmd: '/work', d: 'Email, docs, sheets, tickets and calendars. Checks names, dates and amounts before typing; never guesses a recipient.' },
+  { t: 'Teach', cmd: '/teach', d: 'Show it a task once, or let it explore a site read-only. It saves a guide and maps so the next run is faster.' },
+];
+
+const parts = [
+  { icon: 'message', t: 'Side panel chat', d: 'Lives in Chrome next to the page. Every step it takes shows in the chat, with Stop always one click away.', link: 'user/copilot/' },
+  { icon: 'book', t: 'The Brain', d: 'Remembers people, preferences, saved pages and documents. You can read, edit or delete every entry.', link: 'user/brain/' },
+  { icon: 'zap', t: 'Site packs and maps', d: 'What it learns about a site, kept as steps it can replay. Repeat tasks run faster and use fewer tokens.', link: 'user/site-packs/' },
+  { icon: 'calendar', t: 'Reminders and watchers', d: 'Recurring tasks you start with one click, and price or page watchers checked in the background with no AI.', link: 'user/watchers-and-schedules/' },
+  { icon: 'layers', t: 'Apps', d: 'Add-ons such as File tools for Word, Excel, PowerPoint, PDF pages and pictures. Each runs in a sandbox, limited to the folders you choose.', link: 'user/apps/' },
+  { icon: 'plug', t: 'MCP servers and connectors', d: 'Connect the services you use, and add plugins from the Sqiril site with every tool off until you turn it on.', link: 'user/connectors/' },
+  { icon: 'bug', t: 'Web testing', d: 'Walks through your app like a user, writes UI tests into your project and reports what broke.', link: 'web-testing/' },
+  { icon: 'terminal', t: 'For your coding agent', d: 'Claude Code, Codex and others can drive your Chrome through Sqiril, with the same approval cards.', link: 'user/connectors/' },
+];
+
+const compare = [
+  ['Where it runs', 'Your own Chrome, in the tabs you are already signed in to', 'A browser on someone else\'s server; you sign in again there'],
+  ['Your data', 'One folder on your computer', 'Usually kept on the provider\'s servers'],
+  ['Which AI', 'The coding agent you already pay for, or any model with your key', 'Their model and their subscription'],
+  ['Risky steps', 'Sending, buying, deleting and posting always stop for your yes', 'Depends on the product'],
+  ['Repeat tasks', 'Learns maps per site, so the second run is faster', 'Usually works each page out again'],
+  ['Code', 'Open source, MIT license', 'Usually closed'],
+  ['Price', 'Free', 'Usually a monthly plan'],
+];
+
 const steps = [
   { icon: 'message', title: 'Ask in plain words', text: 'Open the side panel in Chrome and say what you want done: reply to an email, fill in a form, compare prices, export a report.' },
   { icon: 'pointer', title: 'Watch it work', text: 'It opens the pages, reads them, clicks and types in the tabs you are signed in to. Every step shows in the chat, and you can step in or press Stop.' },
   { icon: 'shield', title: 'Say yes to what matters', text: 'Before it sends, buys, deletes or posts anything, it stops and shows you a card. Nothing happens until you approve.' },
 ];
 
-const features = [
-  { icon: 'globe', title: 'Your Chrome, your sign-ins', text: 'No new browser and no shared logins. It works in the tabs you already use: Gmail, Docs, dashboards, internal tools.', link: ['Using the Copilot', 'user/copilot/'] },
-  { icon: 'terminal', title: 'The AI you already have', text: 'Uses Claude Code, Codex, Gemini CLI, Antigravity or OpenCode with their own sign-in, or any model with your own key.', link: ['Choosing your AI', 'getting-started/'] },
-  { icon: 'zap', title: 'Faster the second time', text: 'When a task works, it keeps a map of the steps for that site. The next time you ask for the same thing, it follows the map instead of working the page out again.', link: ['Site packs and maps', 'user/site-packs/'] },
-  { icon: 'book', title: 'A memory you can see', text: 'The Brain remembers people, preferences and facts you tell it, and you can read, edit or delete every entry.', link: ['The Brain', 'user/brain/'] },
-  { icon: 'file', title: 'Apps for your files', text: 'Install apps from the Apps page, such as Word documents and Excel sheets, and it can read and edit those files for you.', link: ['Browse apps', 'apps/'] },
-  { icon: 'plug', title: 'Connect your tools', text: 'Add MCP servers and connectors for the services you use, and give your coding agents Sqiril\'s browser tools.', link: ['Connectors', 'user/connectors/'] },
+const start = [
+  { t: 'Download', d: 'The installer for Windows, macOS or Linux. It brings everything it needs; no terminal step.' },
+  { t: 'Add the extension', d: 'The setup shows the folder and walks you through Load unpacked in Chrome. It turns green when connected.' },
+  { t: 'Pick your AI', d: 'Choose the coding agent you already use, signed in once, or any model with your own key.' },
+  { t: 'Ask', d: 'Click the Sqiril icon in Chrome and type what you want done.' },
 ];
 
 const privacy = [
@@ -37,7 +75,7 @@ const cases = [
   { ask: 'Find the cheapest direct flight to Lisbon on the 14th', steps: ['Searched three airline sites', 'Kept direct flights only', 'Cheapest: 07:40 direct, €128'], card: 'Book this flight for €128?' },
   { ask: 'Fill in this expense form with my March receipts', steps: ['Read 3 receipts from My files', 'Filled in dates, amounts and categories', 'Attached the receipts'], card: 'Submit the expense form?' },
   { ask: 'Tell me when this price drops below 2,000', steps: ['Read the price on this page: 2,349', 'Set a watcher on it'], done: 'You will get a notification when it drops' },
-  { ask: 'Turn this report into a one-page Word summary', steps: ['Read the report', 'Wrote the summary with the Word app'], card: 'Save summary.docx to Documents?' },
+  { ask: 'Turn this report into a one-page Word summary', steps: ['Read the report', 'Wrote the summary with File tools'], card: 'Save summary.docx to Documents?' },
 ];
 
 const faq = [
@@ -76,22 +114,33 @@ const faq = [
       </div>
 
       <!-- use cases in the side panel, one after another -->
-      <div class="relative mx-auto w-full max-w-md" data-cases>
+      <div class="relative mx-auto w-full max-w-xl" data-cases>
         <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/20 to-pink/10 blur-2xl"></div>
         <div class="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl">
+          <div class="flex items-center gap-2 border-b border-border bg-muted/60 px-3 py-2" aria-hidden="true">
+            <span class="flex gap-1.5"><span class="size-2.5 rounded-full bg-[#ff5f57]"></span><span class="size-2.5 rounded-full bg-[#febc2e]"></span><span class="size-2.5 rounded-full bg-[#28c840]"></span></span>
+            <span class="ml-2 flex-1 truncate rounded-md bg-card px-3 py-1 font-mono text-[11px] text-muted-foreground">mail.example.com/inbox</span>
+          </div>
+          <div class="grid grid-cols-[1fr_minmax(0,17rem)]">
+          <div class="hidden space-y-2.5 border-r border-border p-4 sm:block" aria-hidden="true">
+            {[72, 88, 64, 80, 58, 76, 68].map((w, i) => (
+              <div class="flex items-center gap-2"><span class:list={['size-5 shrink-0 rounded-full', i === 0 ? 'bg-primary/30' : 'bg-muted']}></span><span class="h-2 rounded bg-muted" style={`width:${w}%`}></span></div>
+            ))}
+          </div>
+          <div class="col-span-2 sm:col-span-1">
           <div class="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2.5 text-xs font-medium text-muted-foreground">
             <Mark class="size-4" /> Sqiril Copilot
             <span class="ml-auto flex gap-1.5" aria-hidden="true">{cases.map((_, i) => <span data-dot class:list={['h-1.5 rounded-full bg-muted-foreground/30 transition-all duration-300', i === 0 ? 'w-4 bg-primary' : 'w-1.5']}></span>)}</span>
           </div>
-          <div class="grid p-4 text-[13px] leading-relaxed">
+          <div class="grid min-h-[19rem] p-4 text-[13px] leading-relaxed">
             {cases.map((c, i) => (
               <div data-case class="uc col-start-1 row-start-1 space-y-3" data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
                 <p class="anim ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground" style="--d:0ms">{c.ask}</p>
                 <div class="space-y-1.5 text-muted-foreground">
-                  {c.steps.map((t, k) => <p class="anim flex items-center gap-2" style={`--d:${600 + k * 550}ms`}><Icon name="check" class="size-3.5 shrink-0 text-primary" /> {t}</p>)}
+                  {c.steps.map((t, k) => <p class="anim flex items-center gap-2" style={`--d:${250 + k * 450}ms`}><Icon name="check" class="size-3.5 shrink-0 text-primary" /> {t}</p>)}
                 </div>
                 {c.card ? (
-                  <div class="anim rounded-xl border border-primary/40 bg-primary/5 p-3" style={`--d:${600 + c.steps.length * 550 + 200}ms`}>
+                  <div class="anim rounded-xl border border-primary/40 bg-primary/5 p-3" style={`--d:${250 + c.steps.length * 450 + 150}ms`}>
                     <p class="font-medium text-foreground">{c.card}</p>
                     <div class="mt-2.5 flex gap-2">
                       <span class="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Allow once</span>
@@ -99,14 +148,45 @@ const faq = [
                     </div>
                   </div>
                 ) : (
-                  <div class="anim flex items-center gap-2 rounded-xl border border-border bg-muted/50 p-3 font-medium text-foreground" style={`--d:${600 + c.steps.length * 550 + 200}ms`}><Icon name="check" class="size-4 text-primary" />{c.done}</div>
+                  <div class="anim flex items-center gap-2 rounded-xl border border-border bg-muted/50 p-3 font-medium text-foreground" style={`--d:${250 + c.steps.length * 450 + 150}ms`}><Icon name="check" class="size-4 text-primary" />{c.done}</div>
                 )}
               </div>
             ))}
           </div>
+          </div>
+          </div>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Works with -->
+  <section class="border-y border-border/70 bg-muted/30">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5 py-6 text-sm">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Works with</span>
+      {agents.map((a) => <span class="inline-flex items-center gap-1.5 font-medium"><Icon name="check" class="size-3.5 text-primary" />{a}</span>)}
+    </div>
+  </section>
+
+  <!-- Use cases -->
+  <section id="uses" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">What you can ask</p>
+    <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Real requests, in plain words.</h2>
+    <p class="mt-3 max-w-2xl text-muted-foreground">Type them as you would to a colleague. It works on the real sites, in your tabs, and shows each step.</p>
+    <div class="mt-8 flex flex-wrap gap-2" role="tablist" data-tabs>
+      {uses.map((u, i) => (
+        <button type="button" role="tab" data-tab={u.id} aria-selected={i === 0 ? 'true' : 'false'} class="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition aria-selected:border-primary aria-selected:bg-primary aria-selected:text-primary-foreground hover:bg-muted aria-selected:hover:bg-primary">
+          <Icon name={u.icon} class="size-4" />{u.label}
+        </button>
+      ))}
+    </div>
+    {uses.map((u, i) => (
+      <div role="tabpanel" data-panel={u.id} class:list={['mt-6 grid gap-3 sm:grid-cols-2', i !== 0 && 'hidden']}>
+        {u.prompts.map((p) => (
+          <p class="flex items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 text-sm shadow-xs"><Icon name="message" class="mt-0.5 size-4 shrink-0 text-primary" /><span>"{p}"</span></p>
+        ))}
+      </div>
+    ))}
   </section>
 
   <!-- How it works -->
@@ -126,24 +206,75 @@ const faq = [
           </li>
         ))}
       </ol>
+      <h3 class="mt-14 text-lg font-semibold tracking-tight">Four modes for different jobs</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {modes.map((m) => (
+          <div class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <p class="flex items-baseline justify-between gap-2 font-semibold">{m.t}{m.cmd && <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-normal text-muted-foreground">{m.cmd}</code>}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{m.d}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <!-- What it does -->
+  <!-- Inside the app -->
   <section class="mx-auto max-w-6xl px-5 py-20">
-    <p class="text-xs font-semibold uppercase tracking-widest text-primary">What it does</p>
-    <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Built for the work you do in a browser every day.</h2>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {features.map((f) => (
-        <a href={u(f.link[1])} class="group flex flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition hover:border-primary/40 hover:shadow-md">
-          <span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={f.icon} class="size-5" /></span>
-          <h3 class="mt-4 font-semibold tracking-tight">{f.title}</h3>
-          <p class="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary">{f.link[0]} <Icon name="arrow" class="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Inside the app</p>
+    <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">More than a chat box.</h2>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {parts.map((f) => (
+        <a href={u(f.link)} class="group flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition hover:border-primary/40 hover:shadow-md">
+          <span class="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={f.icon} class="size-[18px]" /></span>
+          <h3 class="mt-3 font-semibold tracking-tight">{f.t}</h3>
+          <p class="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{f.d}</p>
+          <span class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">Learn more <Icon name="arrow" class="size-3 transition-transform group-hover:translate-x-0.5" /></span>
         </a>
       ))}
     </div>
-    <p class="mt-6 text-sm text-muted-foreground">Building a website? It can also test it for you: <a href={u('web-testing/')} class="font-medium text-primary underline-offset-4 hover:underline">web testing</a>. Everything else is on the <a href={u('features/')} class="font-medium text-primary underline-offset-4 hover:underline">features page</a>.</p>
+  </section>
+
+  <!-- Apps, guides and plugins, live from the catalog -->
+  <section class="border-y border-border/70 bg-muted/30">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-primary">Add more</p>
+          <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Apps, site guides and plugins.</h2>
+          <p class="mt-3 max-w-2xl text-muted-foreground">Install them from the Apps page in Sqiril. Each is built in its own public repository and checked against its fingerprint before it is installed.</p>
+        </div>
+        <a href={u('apps/')} class="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium transition hover:bg-muted">Browse all <Icon name="arrow" class="size-3.5" /></a>
+      </div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-3" data-counts data-base={base}>
+        {[['apps', 'Apps', 'Programs that give the Copilot new abilities, in a sandbox'], ['guides', 'Site guides', 'Know-how for one website: where things are and the steps'], ['plugins', 'Plugins', 'Ready-made MCP connections to other services']].map(([k, t, d]) => (
+          <div class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <p class="text-3xl font-semibold tracking-tight" data-count={k}>–</p>
+            <p class="mt-1 font-medium">{t}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{d}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-featured></div>
+      <p class="mt-6 text-sm text-muted-foreground">Make your own: <a href={u('developer/apps/')} class="font-medium text-primary underline-offset-4 hover:underline">the developer guide</a> shows how, and <a href={u('account/')} class="font-medium text-primary underline-offset-4 hover:underline">For makers</a> is where you register your repository.</p>
+    </div>
+  </section>
+
+  <!-- Compared -->
+  <section class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Why Sqiril</p>
+    <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Your browser, your AI, your data.</h2>
+    <div class="mt-10 overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-xs">
+      <table class="w-full min-w-[40rem] text-left text-sm">
+        <thead class="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+          <tr><th class="px-5 py-3 font-semibold"></th><th class="px-5 py-3 font-semibold text-primary">Sqiril Copilot</th><th class="px-5 py-3 font-semibold">A typical cloud browser agent</th></tr>
+        </thead>
+        <tbody class="divide-y divide-border/70">
+          {compare.map(([k, a, b]) => (
+            <tr><th class="px-5 py-3 font-medium">{k}</th><td class="px-5 py-3"><span class="inline-flex items-start gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" />{a}</span></td><td class="px-5 py-3 text-muted-foreground">{b}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <!-- Privacy -->
@@ -163,7 +294,23 @@ const faq = [
     </div>
   </section>
 
-  <!-- Questions -->
+  <!-- Get started -->
+  <section class="mx-auto max-w-6xl px-5 py-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Get started</p>
+    <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Running in about five minutes.</h2>
+    <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {start.map((s, i) => (
+        <li class="relative rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+          <span class="grid size-8 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
+          <h3 class="mt-3 font-semibold tracking-tight">{s.t}</h3>
+          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6 text-sm text-muted-foreground">Step by step, with pictures of each screen: <a href={u('getting-started/')} class="font-medium text-primary underline-offset-4 hover:underline">Getting started</a>.</p>
+  </section>
+
+<!-- Questions -->
   <section class="mx-auto max-w-3xl px-5 py-20">
     <h2 class="text-center text-3xl font-semibold tracking-tight sm:text-4xl">Questions</h2>
     <div class="mt-10 divide-y divide-border/70 rounded-2xl border border-border/80 bg-card shadow-xs">
@@ -198,6 +345,26 @@ const faq = [
 </style>
 
 <script>
+  // Use-case tabs.
+  const tabs = [...document.querySelectorAll<HTMLElement>('[data-tab]')];
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== t.dataset.tab));
+  }));
+
+  // How many apps, guides and plugins the catalog has, and the apps themselves, from the site's own API.
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const root = document.querySelector<HTMLElement>('[data-counts]')?.dataset.base || '/';
+  for (const k of ['apps', 'guides', 'plugins']) {
+    fetch(`${root}api/${k}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const list = (j && j[k]) || [];
+      const el = document.querySelector(`[data-count="${k}"]`); if (el) el.textContent = String(list.length);
+      if (k !== 'apps') return;
+      const box = document.querySelector('[data-featured]'); if (!box) return;
+      box.innerHTML = list.slice(0, 3).map((a: any) => `<a href="${root}apps/" class="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs transition hover:border-primary/40">${/^data:image\/(png|svg\+xml|jpeg|webp);base64,/.test(a.icon || '') ? `<img src="${esc(a.icon)}" alt="" class="size-12 rounded-[22%]">` : '<span class="size-12 rounded-[22%] bg-muted"></span>'}<span class="min-w-0"><span class="block font-semibold">${esc(a.name)} <span class="text-xs font-normal text-muted-foreground">${esc(a.latest || a.version || '')}</span></span><span class="line-clamp-2 text-sm text-muted-foreground">${esc(a.description)}</span></span></a>`).join('');
+    }).catch(() => {});
+  }
+
   // The hero's use cases: show one, let its steps appear, then move to the next, over and over.
   // Stops on its own when the tab is hidden, and never runs for people who asked for less motion.
   const box = document.querySelector<HTMLElement>('[data-cases]');
