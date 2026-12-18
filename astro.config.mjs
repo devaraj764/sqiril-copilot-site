@@ -28,7 +28,7 @@ const watchDocs = {
 };
 
 export default defineConfig({
-  site: process.env.DOCS_SITE || 'https://devaraj764.github.io',
+  site: process.env.DOCS_SITE || 'https://sqiril-copilot-site.akshara-sms.workers.dev',
   base,
   // Pages are built ahead; the apps list API (src/pages/api, apps-index.json) runs on Cloudflare Workers with a D1 database.
   // Images are made at build time and nothing uses sessions, so the adapter adds no Images or KV binding.

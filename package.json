@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.mjs",
     "deploy": "cf deploy",
     "types": "cf workers types",
-    "db:local": "node scripts/db-local.mjs"
+    "db:local": "node scripts/db-local.mjs",
+    "db:migrate": "cf d1 migrations apply c893b051-1508-4b35-9e30-10395f47f1b9"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
