@@ -1,36 +1,13 @@
-// The apps list API: run against a real SQLite database with the D1 tables (migrations/), a signing key made here in place of GitHub's,
+// The catalog API: run against a real SQLite database with the D1 tables (migrations/), a signing key made here in place of GitHub's,
 // and a fake GitHub release to download from.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import { zipSync, strToU8 } from 'fflate';
 import { verifyGithubToken, ISSUER, AUDIENCE } from '../src/lib/registry/github-oidc.js';
-import { list, app, index, download, publish, compareVersions } from '../src/lib/registry/registry.js';
+import { list, item, index, download, publish, compareVersions, kindOf } from '../src/lib/registry/registry.js';
+import { freshDb } from './lib/db.mjs';
 import { HttpError } from '../src/lib/registry/errors.js';
-
-/** The part of D1's API the registry uses, over node:sqlite. */
-function d1(sqlite) {
-  const stmt = (sql, args = []) => ({
-    bind: (...a) => stmt(sql, a),
-    first: async () => sqlite.prepare(sql).get(...args) ?? null,
-    all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-    run: async () => { const r = sqlite.prepare(sql).run(...args); return { meta: { changes: r.changes } }; },
-    _run: () => sqlite.prepare(sql).run(...args),
-  });
-  return {
-    prepare: (sql) => stmt(sql),
-    batch: async (list) => { sqlite.exec('BEGIN'); try { for (const s of list) s._run(); sqlite.exec('COMMIT'); } catch (e) { sqlite.exec('ROLLBACK'); throw e; } },
-  };
-}
-function freshDb({ seed = false } = {}) {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec('PRAGMA foreign_keys = ON');
-  sqlite.exec(fs.readFileSync(new URL('../migrations/0001_registry.sql', import.meta.url), 'utf8'));
-  if (seed) sqlite.exec(fs.readFileSync(new URL('../migrations/0002_file_tools.sql', import.meta.url), 'utf8'));
-  return { db: d1(sqlite), sqlite };
-}
 
 // A signing key in place of GitHub's, and tokens signed with it.
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -75,30 +52,30 @@ test('a GitHub token is accepted only when signed, from GitHub, for this list an
 
 test('the seeded list serves File tools 0.1.0, with the download on this site', async () => {
   const { db } = freshDb({ seed: true });
-  const idx = await index(db, 'https://apps.example');
+  const idx = await index(db, 'app', 'https://apps.example');
   assert.equal(idx.apps.length, 1);
   const [a] = idx.apps;
   assert.equal(a.id, 'file-tools');
   assert.equal(a.version, '0.1.0');
-  assert.equal(a.url, 'https://apps.example/apps/download/file-tools-0.1.0.zip');
+  assert.equal(a.url, 'https://apps.example/download/apps/file-tools-0.1.0.zip');
   assert.equal(a.sha256, 'bd1810cc9d4f71c0fb0da829b8ab00e3211f5a70152f8ff9014752f220a8afda');
   assert.equal(a.size, 783871);
   assert.match(a.icon, /^data:image\/svg\+xml;base64,/);
-  assert.equal(await download(db, 'file-tools-0.1.0.zip'), 'https://github.com/devaraj764/sqiril-file-tools/releases/download/v0.1.0/file-tools-0.1.0.zip');
-  assert.equal((await list(db))[0].downloads, 1, 'the download was counted');
-  await rejects(download(db, 'file-tools-9.9.9.zip'), 404);
-  await rejects(download(db, '../etc/passwd'), 404);
+  assert.equal(await download(db, 'app', 'file-tools-0.1.0.zip'), 'https://github.com/devaraj764/sqiril-file-tools/releases/download/v0.1.0/file-tools-0.1.0.zip');
+  assert.equal((await list(db, 'app'))[0].downloads, 1, 'the download was counted');
+  await rejects(download(db, 'app', 'file-tools-9.9.9.zip'), 404);
+  await rejects(download(db, 'app', '../etc/passwd'), 404);
 });
 
 test('a release workflow publishes a new version, and it becomes the latest', async () => {
   const { db } = freshDb({ seed: true });
   const r = release();
   const claims = await verifyGithubToken(token(), { keys });
-  assert.deepEqual(await publish(db, claims, r.entry, { fetcher: r.fetcher }), { id: 'file-tools', version: '0.2.0', latest: '0.2.0', unchanged: false });
-  const [a] = (await index(db, 'https://apps.example')).apps;
+  assert.deepEqual(await publish(db, claims, r.entry, { fetcher: r.fetcher }), { kind: 'app', id: 'file-tools', version: '0.2.0', latest: '0.2.0', unchanged: false });
+  const [a] = (await index(db, 'app', 'https://apps.example')).apps;
   assert.equal(a.version, '0.2.0');
   assert.equal(a.sha256, r.entry.sha256);
-  const detail = await app(db, 'file-tools');
+  const detail = await item(db, 'app', 'file-tools');
   assert.deepEqual(detail.versions.map((v) => v.version), ['0.2.0', '0.1.0']);
   assert.equal(detail.versions[0].tag, 'v0.2.0');
   assert.equal((await publish(db, claims, r.entry, { fetcher: r.fetcher })).unchanged, true, 'publishing the same zip again changes nothing');
@@ -111,7 +88,7 @@ test('an older version can be added without replacing the latest', async () => {
   const r = release({ version: '0.0.9' });
   const done = await publish(db, await verifyGithubToken(token({ ref: 'refs/tags/v0.0.9' }), { keys }), r.entry, { fetcher: r.fetcher });
   assert.equal(done.latest, '0.1.0');
-  assert.equal((await index(db, 'https://x')).apps[0].version, '0.1.0');
+  assert.equal((await index(db, 'app', 'https://x')).apps[0].version, '0.1.0');
 });
 
 test('a first publish adds a new app owned by its repo', async () => {
@@ -120,7 +97,7 @@ test('a first publish adds a new app owned by its repo', async () => {
   const r = release({ id: 'sheets', version: '0.1.0', repo: 'devaraj764/sqiril-sheets' });
   const claims = await verifyGithubToken(token({ repository: 'devaraj764/sqiril-sheets', ref: 'refs/tags/v0.1.0' }), { keys });
   await publish(db, claims, r.entry, { fetcher: r.fetcher });
-  assert.deepEqual((await list(db)).map((a) => [a.id, a.repo]), [['sheets', 'devaraj764/sqiril-sheets']]);
+  assert.deepEqual((await list(db, 'app')).map((a) => [a.id, a.repo]), [['sheets', 'devaraj764/sqiril-sheets']]);
 });
 
 test('publishing is refused for the wrong repo, tag, address, zip or entry', async () => {
@@ -129,7 +106,7 @@ test('publishing is refused for the wrong repo, tag, address, zip or entry', asy
   const r = release();
   const pub = (c, e, f = r.fetcher) => publish(db, c, e, { fetcher: f });
 
-  await rejects(pub({ ...claims, repository: 'stranger/repo' }, r.entry), 403, /not on the list/);
+  await rejects(pub({ ...claims, repository: 'stranger/repo' }, r.entry), 403, /not registered/);
   sqlite.exec("INSERT INTO publishers (repo) VALUES ('devaraj764/sqiril-sheets')");
   const theirs = release({ repo: 'devaraj764/sqiril-sheets' });
   await rejects(pub({ ...claims, repository: 'devaraj764/sqiril-sheets' }, theirs.entry, theirs.fetcher), 403, /belongs to another repo/);
@@ -150,16 +127,61 @@ test('publishing is refused for the wrong repo, tag, address, zip or entry', asy
   const bare = zipSync({ 'server.mjs': strToU8('x') });
   noManifest.entry = { ...r.entry, sha256: crypto.createHash('sha256').update(bare).digest('hex'), size: bare.length };
   await rejects(pub(claims, noManifest.entry, async () => new Response(bare)), 422, /app\.json/);
-  assert.equal((await index(db, 'https://x')).apps[0].version, '0.1.0', 'nothing was published');
+  assert.equal((await index(db, 'app', 'https://x')).apps[0].version, '0.1.0', 'nothing was published');
 });
 
 test('a hidden app or a withdrawn version is not served', async () => {
   const { db, sqlite } = freshDb({ seed: true });
-  sqlite.exec("UPDATE versions SET yanked = 1 WHERE app_id = 'file-tools'");
-  assert.equal((await index(db, 'https://x')).apps.length, 0);
-  await rejects(download(db, 'file-tools-0.1.0.zip'), 404);
-  sqlite.exec("UPDATE versions SET yanked = 0; UPDATE apps SET listed = 0");
-  assert.equal((await list(db)).length, 0);
-  await rejects(app(db, 'file-tools'), 404);
-  await rejects(download(db, 'file-tools-0.1.0.zip'), 404);
+  sqlite.exec("UPDATE versions SET yanked = 1 WHERE item_id = 'file-tools'");
+  assert.equal((await index(db, 'app', 'https://x')).apps.length, 0);
+  await rejects(download(db, 'app', 'file-tools-0.1.0.zip'), 404);
+  sqlite.exec("UPDATE versions SET yanked = 0; UPDATE items SET listed = 0");
+  assert.equal((await list(db, 'app')).length, 0);
+  await rejects(item(db, 'app', 'file-tools'), 404);
+  await rejects(download(db, 'app', 'file-tools-0.1.0.zip'), 404);
+});
+
+// A guide or a plugin release: a zip with the files its kind needs.
+function kindRelease(kind, files, { id, version = '1.0.0', repo = 'devaraj764/sqiril-file-tools' } = {}) {
+  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([n, v]) => [n, strToU8(typeof v === 'string' ? v : JSON.stringify(v))])));
+  const url = `https://github.com/${repo}/releases/download/v${version}/${id}-${version}.zip`;
+  const entry = { kind, id, name: id, version, url, sha256: crypto.createHash('sha256').update(zip).digest('hex'), size: zip.length };
+  return { entry, fetcher: async (u) => (u === url ? new Response(zip) : new Response('missing', { status: 404 })) };
+}
+
+test('kinds are named in paths by their plural', () => {
+  assert.equal(kindOf('apps'), 'app');
+  assert.equal(kindOf('guides'), 'guide');
+  assert.equal(kindOf('plugin'), 'plugin');
+  assert.throws(() => kindOf('themes'), (e) => e.status === 404);
+});
+
+test('a site guide is published, listed and downloaded on its own list', async () => {
+  const { db } = freshDb({ seed: true });
+  const claims = await verifyGithubToken(token({ ref: 'refs/tags/v1.0.0' }), { keys });
+  const g = kindRelease('guide', { 'site.json': { id: 'example.com', name: 'Example', matches: ['https://*.example.com/*'] }, 'GUIDE.md': '# Example\nHow it works.' }, { id: 'example.com' });
+  assert.equal((await publish(db, claims, g.entry, { fetcher: g.fetcher })).kind, 'guide');
+  const idx = await index(db, 'guide', 'https://s.example');
+  assert.deepEqual(idx.guides.map((x) => [x.id, x.url]), [['example.com', 'https://s.example/download/guides/example.com-1.0.0.zip']]);
+  assert.equal((await index(db, 'app', 'https://s.example')).apps.length, 1, 'apps are a separate list');
+  assert.match(await download(db, 'guide', 'example.com-1.0.0.zip'), /example\.com-1\.0\.0\.zip$/);
+  await rejects(download(db, 'app', 'example.com-1.0.0.zip'), 404, undefined, 'a guide is not an app');
+
+  const noGuide = kindRelease('guide', { 'site.json': { id: 'other.com' } }, { id: 'other.com' });
+  await rejects(publish(db, claims, noGuide.entry, { fetcher: noGuide.fetcher }), 422, /GUIDE\.md/);
+  const wrongSite = kindRelease('guide', { 'site.json': { id: 'evil.com' }, 'GUIDE.md': 'x' }, { id: 'other.com' });
+  await rejects(publish(db, claims, wrongSite.entry, { fetcher: wrongSite.fetcher }), 422, /evil\.com/);
+});
+
+test('a plugin needs a plugin.json naming one MCP server', async () => {
+  const { db } = freshDb({ seed: true });
+  const claims = await verifyGithubToken(token({ ref: 'refs/tags/v1.0.0' }), { keys });
+  const ok = kindRelease('plugin', { 'plugin.json': { id: 'linear', version: '1.0.0', name: 'Linear', server: { url: 'https://mcp.linear.app/sse' } } }, { id: 'linear' });
+  await publish(db, claims, ok.entry, { fetcher: ok.fetcher });
+  assert.deepEqual((await list(db, 'plugin')).map((x) => x.id), ['linear']);
+  const both = kindRelease('plugin', { 'plugin.json': { id: 'two', version: '1.0.0', server: { url: 'https://x.example', command: 'node' } } }, { id: 'two' });
+  await rejects(publish(db, claims, both.entry, { fetcher: both.fetcher }), 422, /either/);
+  const plain = kindRelease('plugin', { 'plugin.json': { id: 'http', version: '1.0.0', server: { url: 'http://x.example' } } }, { id: 'http' });
+  await rejects(publish(db, claims, plain.entry, { fetcher: plain.fetcher }), 422, /https/);
+  await rejects(publish(db, claims, { ...ok.entry, kind: 'theme' }, { fetcher: ok.fetcher }), 422, /kind/);
 });

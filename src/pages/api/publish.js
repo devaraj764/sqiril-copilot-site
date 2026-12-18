@@ -1,5 +1,5 @@
-// POST /api/publish: an app's release workflow adds its new version. Authorization: Bearer <GitHub Actions OIDC token, audience "sqiril-apps">;
-// body: the release's index-entry.json. See registry.js publish() for every check.
+// POST /api/publish: an item's release workflow adds its new version. Authorization: Bearer <GitHub Actions OIDC token, audience "sqiril-apps">;
+// body: the release's index-entry.json, with "kind" (app, guide or plugin; app when left out). See registry.js publish() for every check.
 import { env } from 'cloudflare:workers';
 import { HttpError, handle, reply } from '../../lib/registry/errors.js';
 import { githubKeys, verifyGithubToken } from '../../lib/registry/github-oidc.js';

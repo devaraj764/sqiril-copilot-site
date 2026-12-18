@@ -4,49 +4,57 @@
 import { env } from 'cloudflare:workers';
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import { index } from '../lib/registry/registry.js';
+import { index, KINDS } from '../lib/registry/registry.js';
 
 export const prerender = false;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 const ICON = /^data:image\/(svg\+xml|png);base64,[A-Za-z0-9+/=]*$/;
-let apps = [];
-try {
-  apps = (await index(env.DB, Astro.url.origin)).apps.map((a) => (a.icon && ICON.test(a.icon) ? a : { ...a, icon: '' }));
-} catch (e) { console.error(e); /* the page still shows, with the empty-list note */ }
+const SECTIONS = { app: ['Apps', 'Programs that give the Copilot new tools, run in a sandbox and kept to the folders you choose.'], guide: ['Site guides', 'How a website works and how to do each thing on it, so the Copilot gets it right the first time.'], plugin: ['Plugins', 'Ready-made connections to services, added to Sqiril in one step.'] };
+const lists = {};
+for (const kind of Object.keys(KINDS)) {
+  try { lists[kind] = (await index(env.DB, kind, Astro.url.origin))[KINDS[kind].plural].map((a) => (a.icon && ICON.test(a.icon) ? a : { ...a, icon: '' })); }
+  catch (e) { console.error(e); lists[kind] = []; }
+}
 ---
-<Site title="Apps for Sqiril Copilot" description="Add-ons that give the Copilot new abilities, like working with your Word and Excel files. Install them from the Apps page in Sqiril.">
+<Site title="Apps, guides and plugins for Sqiril Copilot" description="Add-ons that give the Copilot new abilities: apps for your files, guides for websites, and plugins for services. Install them from Sqiril.">
   <section class="relative overflow-hidden">
     <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
     <div class="mx-auto max-w-4xl px-5 pb-8 pt-16 text-center sm:pt-24">
-      <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Apps for <span class="font-serif font-normal italic text-gradient">Sqiril</span></h1>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Add-ons that give the Copilot new abilities. Open <strong>Apps</strong> in Sqiril Copilot and press Install. You pick the folders an app may use, and anything that changes a file asks you first.</p>
+      <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Add-ons for <span class="font-serif font-normal italic text-gradient">Sqiril</span></h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Apps, site guides and plugins that give the Copilot new abilities. Install them from Sqiril Copilot: it downloads them from here and checks each one before it installs.</p>
     </div>
   </section>
 
-  <section class="mx-auto grid max-w-4xl gap-4 px-5 pb-10">
-    {!apps.length && <p class="rounded-2xl border border-border/80 bg-card p-5 text-sm text-muted-foreground">No apps are listed right now. Check again soon.</p>}
-    {apps.map((a) => (
-      <div class="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
-        {a.icon && <img src={a.icon} alt="" class="size-14 shrink-0 rounded-xl" />}
-        <div class="min-w-0 flex-1">
-          <h2 class="text-lg font-semibold tracking-tight">{a.name} <span class="font-mono text-sm font-normal text-muted-foreground">{a.version}</span></h2>
-          <p class="mt-1 text-sm text-muted-foreground">{a.description}</p>
-          <p class="mt-2 text-xs text-muted-foreground">{[a.author, a.license && `${a.license} license`, a.homepage && 'source on GitHub'].filter(Boolean).join(' · ')}{a.minSqirilVersion && ` · needs Sqiril ${a.minSqirilVersion} or newer`}</p>
-          <details class="mt-2 text-xs text-muted-foreground">
-            <summary class="cursor-pointer font-medium text-primary">Fingerprint</summary>
-            <p class="mt-1">Sqiril checks the download against this SHA-256 before installing: <span class="break-all font-mono">{a.sha256}</span></p>
-          </details>
-        </div>
+  {Object.entries(SECTIONS).map(([kind, [title, about]]) => (
+    <section class="mx-auto max-w-4xl px-5 pb-10">
+      <h2 class="text-2xl font-semibold tracking-tight">{title} <span class="text-base font-normal text-muted-foreground">{lists[kind].length}</span></h2>
+      <p class="mt-1 text-sm text-muted-foreground">{about}</p>
+      <div class="mt-4 grid gap-4">
+        {!lists[kind].length && <p class="rounded-2xl border border-dashed border-border/80 p-5 text-sm text-muted-foreground">Nothing here yet. <a class="text-primary underline underline-offset-2" href={u('developer/apps/')}>Publish the first one.</a></p>}
+        {lists[kind].map((a) => (
+          <div class="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
+            {a.icon && <img src={a.icon} alt="" class="size-14 shrink-0 rounded-xl" />}
+            <div class="min-w-0 flex-1">
+              <h3 class="text-lg font-semibold tracking-tight">{a.name} <span class="font-mono text-sm font-normal text-muted-foreground">{a.version}</span></h3>
+              <p class="mt-1 text-sm text-muted-foreground">{a.description}</p>
+              <p class="mt-2 text-xs text-muted-foreground">{[a.author, a.license && `${a.license} license`].filter(Boolean).join(' · ')}{a.minSqirilVersion && ` · needs Sqiril ${a.minSqirilVersion} or newer`}{a.homepage && <> · <a class="text-primary underline underline-offset-2" href={a.homepage} rel="noopener">source</a></>}</p>
+              <details class="mt-2 text-xs text-muted-foreground">
+                <summary class="cursor-pointer font-medium text-primary">Fingerprint</summary>
+                <p class="mt-1">Sqiril checks the download against this SHA-256 before installing: <span class="break-all font-mono">{a.sha256}</span></p>
+              </details>
+            </div>
+          </div>
+        ))}
       </div>
-    ))}
-  </section>
+    </section>
+  ))}
 
   <section class="mx-auto max-w-4xl px-5 pb-16">
     <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
       <h2 class="flex items-center gap-2 text-lg font-semibold tracking-tight"><Icon name="download" class="size-5 text-primary" />Make your own</h2>
-      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">An app is a small program with an <span class="font-mono">app.json</span> that says what it does. <a class="text-primary underline underline-offset-2" href={u('developer/apps/')}>The guide</a> shows the format, how to build it and how to get it on this list. The list is also open to programs: <a class="font-mono text-primary underline underline-offset-2" href={u('api/apps')}>/api/apps</a>.</p>
-      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Sqiril runs each app in a sandbox, kept to the folders you chose, but an app can still use the internet. Install only apps you trust.</p>
+      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Build it in a public GitHub repo, <a class="text-primary underline underline-offset-2" href={u('account/')}>sign in and register the repo</a>, and its release workflow publishes each version here. <a class="text-primary underline underline-offset-2" href={u('developer/apps/')}>The guide</a> shows the formats. The catalog is open to programs too: <a class="font-mono text-primary underline underline-offset-2" href={u('api/apps')}>/api/apps</a>, <a class="font-mono text-primary underline underline-offset-2" href={u('api/guides')}>/api/guides</a>, <a class="font-mono text-primary underline underline-offset-2" href={u('api/plugins')}>/api/plugins</a>.</p>
+      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Sqiril runs each app in a sandbox, kept to the folders you chose, but an app can still use the internet. Install only what you trust.</p>
     </div>
   </section>
 </Site>

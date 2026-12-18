@@ -1,20 +1,70 @@
-// The apps list, kept in a D1 database (see migrations/). Every function takes the database, so tests can pass their own.
+// The Sqiril catalog, kept in a D1 database (see migrations/): apps, site guides and plugins. Every function takes the database, so tests
+// can pass their own.
 //
-//   list(db)                     the listed apps, newest version of each
-//   app(db, id)                  one app with all its versions
-//   index(db, origin)            apps-index.json as Sqiril reads it: each download address is on this site (/apps/download/<id>-<version>.zip),
-//                                because Sqiril only downloads from the host that serves the list; that address redirects to the GitHub release
-//   download(db, file)           where /apps/download/<file> sends the browser, and counts the download
-//   publish(db, claims, entry)   adds a version, after checking who sends it and that the zip is what the entry says
+//   list(db, kind)                  the listed items of one kind, newest version of each
+//   item(db, kind, id)              one item with all its versions
+//   index(db, kind, origin)         the list Sqiril reads (/apps-index.json, /guides-index.json, /plugins-index.json). Each download address
+//                                   is on this site (/download/<kind>/<id>-<version>.zip), because Sqiril only downloads from the host that
+//                                   serves the list; that address redirects to the item's GitHub release
+//   download(db, kind, file)        where /download/<kind>/<file> sends the browser, and counts the download
+//   publish(db, claims, entry)      adds a version, after checking who sends it and that the zip is what the entry says
 import { unzipSync } from 'fflate';
 import { HttpError } from './errors.js';
 
 export const LIMITS = { zip: 5 * 1024 * 1024, icon: 64 * 1024 };
-export const ID_RE = /^[a-z0-9][a-z0-9-]{0,24}$/;
 export const VERSION_RE = /^\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][\w.]{1,20})?$/;
 const ICON_RE = /^data:image\/(svg\+xml|png);base64,[A-Za-z0-9+/=]*$/;
-const FILE_RE = /^([a-z0-9][a-z0-9-]{0,24}?)-(\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][\w.]{1,20})?)\.zip$/;
 const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+const readJson = (files, name) => { try { return JSON.parse(new TextDecoder().decode(files[name])); } catch { return null; } };
+
+/**
+ * The kinds of item, and what each one's zip must hold. `files` are the zip entries the check needs; `check` throws a plain sentence when
+ * the zip is not the item the entry names.
+ *   app      a program Sqiril runs in its sandbox: app.json with the same id and version (see the developer guide)
+ *   guide    a site guide, as Sqiril keeps one per website: site.json whose id is the site (example.com) and a GUIDE.md
+ *   plugin   a ready-made MCP server for Sqiril to connect to: plugin.json with the same id and version, and either an https `url` or a `command`
+ */
+export const KINDS = {
+  app: {
+    plural: 'apps', label: 'app', idRe: /^[a-z0-9][a-z0-9-]{0,24}$/, files: ['app.json'],
+    check(files, id, version) {
+      const m = readJson(files, 'app.json');
+      if (!m) return 'The zip has no readable app.json at its top.';
+      if (m.id !== id || m.version !== version) return `The zip's app.json says ${m.id} ${m.version}, not ${id} ${version}.`;
+      return '';
+    },
+  },
+  guide: {
+    plural: 'guides', label: 'guide', idRe: /^[a-z0-9][a-z0-9.-]{0,63}$/, files: ['site.json', 'GUIDE.md'],
+    check(files, id, version) {
+      const m = readJson(files, 'site.json');
+      if (!m) return 'The zip has no readable site.json at its top.';
+      if (String(m.id ?? '').toLowerCase() !== id) return `The zip's site.json is for ${m.id}, not ${id}.`;
+      if (m.version !== undefined && m.version !== version) return `The zip's site.json says version ${m.version}, not ${version}.`;
+      if (!files['GUIDE.md']?.length) return 'The zip has no GUIDE.md at its top.';
+      return '';
+    },
+  },
+  plugin: {
+    plural: 'plugins', label: 'plugin', idRe: /^[a-z0-9][a-z0-9-]{0,24}$/, files: ['plugin.json'],
+    check(files, id, version) {
+      const m = readJson(files, 'plugin.json');
+      if (!m) return 'The zip has no readable plugin.json at its top.';
+      if (m.id !== id || m.version !== version) return `The zip's plugin.json says ${m.id} ${m.version}, not ${id} ${version}.`;
+      const s = m.server ?? {};
+      const url = typeof s.url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(s.url), command = typeof s.command === 'string' && s.command.trim();
+      if (!!url === !!command) return 'plugin.json\'s "server" needs either an https "url" or a "command", not both.';
+      return '';
+    },
+  },
+};
+/** The kind a path names: "apps", "app", "guides"… → its key; throws 404 for anything else. */
+export function kindOf(word) {
+  const w = String(word ?? '').toLowerCase();
+  const k = Object.keys(KINDS).find((key) => key === w || KINDS[key].plural === w);
+  if (!k) throw new HttpError(404, 'There is no such kind of item. The catalog has apps, guides and plugins.');
+  return k;
+}
 
 /** -1, 0 or 1. A version with a pre-release part (1.2.0-beta.1) comes before the same version without one. */
 export function compareVersions(a, b) {
@@ -27,40 +77,41 @@ export function compareVersions(a, b) {
   return pa < pb ? -1 : 1;
 }
 
-const summary = (r) => ({ id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage, icon: r.icon, repo: r.repo, downloads: r.downloads, updatedAt: r.updated_at });
+const summary = (r) => ({ kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage, icon: r.icon, repo: r.repo, downloads: r.downloads, updatedAt: r.updated_at });
 
-export async function list(db) {
-  const { results } = await db.prepare('SELECT * FROM apps WHERE listed = 1 ORDER BY name COLLATE NOCASE').all();
+export async function list(db, kind) {
+  const { results } = await db.prepare('SELECT * FROM items WHERE kind = ? AND listed = 1 ORDER BY name COLLATE NOCASE').bind(kind).all();
   return results.map(summary);
 }
 
-export async function app(db, id) {
-  const row = await db.prepare('SELECT * FROM apps WHERE id = ? AND listed = 1').bind(String(id)).first();
-  if (!row) throw new HttpError(404, 'There is no app with that id on the list.');
-  const { results } = await db.prepare('SELECT version, sha256, size, min_sqiril, tag, yanked, published_at FROM versions WHERE app_id = ?').bind(row.id).all();
+export async function item(db, kind, id) {
+  const row = await db.prepare('SELECT * FROM items WHERE kind = ? AND id = ? AND listed = 1').bind(kind, String(id)).first();
+  if (!row) throw new HttpError(404, `There is no ${KINDS[kind].label} with that id in the catalog.`);
+  const { results } = await db.prepare('SELECT version, sha256, size, min_sqiril, tag, yanked, published_at FROM versions WHERE kind = ? AND item_id = ?').bind(kind, row.id).all();
   const versions = results.map((v) => ({ version: v.version, sha256: v.sha256, size: v.size, minSqirilVersion: v.min_sqiril, tag: v.tag, withdrawn: !!v.yanked, publishedAt: v.published_at }))
     .sort((a, b) => compareVersions(b.version, a.version));
   return { ...summary(row), versions };
 }
 
-export async function index(db, origin) {
-  const { results } = await db.prepare(`SELECT a.*, v.sha256, v.size, v.min_sqiril FROM apps a JOIN versions v ON v.app_id = a.id AND v.version = a.latest
-    WHERE a.listed = 1 AND v.yanked = 0 ORDER BY a.name COLLATE NOCASE`).all();
+export async function index(db, kind, origin) {
+  const { results } = await db.prepare(`SELECT i.*, v.sha256, v.size, v.min_sqiril FROM items i JOIN versions v ON v.kind = i.kind AND v.item_id = i.id AND v.version = i.latest
+    WHERE i.kind = ? AND i.listed = 1 AND v.yanked = 0 ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
   return {
-    about: 'The Sqiril Copilot apps list. Each app is built and released in its own GitHub repo; its release workflow publishes it here.',
-    apps: results.map((r) => ({
-      id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
-      minSqirilVersion: r.min_sqiril, icon: r.icon, url: `${origin}/apps/download/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size,
+    about: `The Sqiril ${KINDS[kind].plural}. Each is built and released in its own GitHub repo; its release workflow publishes it here.`,
+    [KINDS[kind].plural]: results.map((r) => ({
+      kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
+      minSqirilVersion: r.min_sqiril, icon: r.icon, url: `${origin}/download/${KINDS[kind].plural}/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size,
     })),
   };
 }
 
-export async function download(db, file) {
-  const m = FILE_RE.exec(String(file));
-  if (!m) throw new HttpError(404, 'No such download.');
-  const v = await db.prepare('SELECT v.source_url FROM versions v JOIN apps a ON a.id = v.app_id WHERE v.app_id = ? AND v.version = ? AND v.yanked = 0 AND a.listed = 1').bind(m[1], m[2]).first();
+export async function download(db, kind, file) {
+  const m = /^(.+?)-(\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][\w.]{1,20})?)\.zip$/.exec(String(file));
+  if (!m || !KINDS[kind].idRe.test(m[1])) throw new HttpError(404, 'No such download.');
+  const v = await db.prepare(`SELECT v.source_url FROM versions v JOIN items i ON i.kind = v.kind AND i.id = v.item_id
+    WHERE v.kind = ? AND v.item_id = ? AND v.version = ? AND v.yanked = 0 AND i.listed = 1`).bind(kind, m[1], m[2]).first();
   if (!v) throw new HttpError(404, 'No such download.');
-  await db.prepare('UPDATE apps SET downloads = downloads + 1 WHERE id = ?').bind(m[1]).run();
+  await db.prepare('UPDATE items SET downloads = downloads + 1 WHERE kind = ? AND id = ?').bind(kind, m[1]).run();
   return v.source_url;
 }
 
@@ -82,21 +133,25 @@ async function readLimited(res, max, what) {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /**
- * Adds a version from a release workflow. `claims` come from its verified GitHub token; `entry` is the release's index-entry.json.
- * The repo must be on the publishers list and own the app id (or be the first to use it), the tag must be the one the token was made for,
- * the zip must be on that repo's release for that tag, and the downloaded zip must match the entry's SHA-256 and size and carry an app.json
- * with the same id and version. Publishing the same version again with the same zip changes nothing; with another zip it is refused.
+ * Adds a version from a release workflow. `claims` come from its verified GitHub token; `entry` is the release's index-entry.json, with
+ * `kind` ("app" when left out). The repo must be registered as a publisher and own the item (or be the first to use its kind and id), the
+ * tag must be the one the token was made for, the zip must be on that repo's release for that tag, and the downloaded zip must match the
+ * entry's SHA-256 and size and hold what its kind needs (KINDS). Publishing the same version again with the same zip changes nothing;
+ * with another zip it is refused.
  */
 export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const repo = String(claims.repository).toLowerCase();
-  if (!(await db.prepare('SELECT repo FROM publishers WHERE repo = ?').bind(repo).first())) throw new HttpError(403, `${claims.repository} is not on the list of repos that may publish apps. Ask the Sqiril maintainers to add it.`);
+  if (!(await db.prepare('SELECT repo FROM publishers WHERE repo = ?').bind(repo).first())) throw new HttpError(403, `${claims.repository} is not registered to publish. Sign in on the Account page of this site and add it.`);
   const ref = String(claims.ref ?? '');
-  if (!ref.startsWith('refs/tags/')) throw new HttpError(403, 'Apps are published from a tag\'s release workflow, not from a branch.');
+  if (!ref.startsWith('refs/tags/')) throw new HttpError(403, 'Items are published from a tag\'s release workflow, not from a branch.');
   const tag = ref.slice('refs/tags/'.length);
 
   const e = entry && typeof entry === 'object' ? entry : {};
-  const id = String(e.id ?? ''), version = String(e.version ?? '');
-  if (!ID_RE.test(id)) throw new HttpError(422, 'The entry\'s id must be lower-case letters, digits and dashes (at most 25).');
+  const kind = e.kind === undefined ? 'app' : String(e.kind);
+  if (!KINDS[kind]) throw new HttpError(422, 'The entry\'s kind must be "app", "guide" or "plugin".');
+  const K = KINDS[kind];
+  const id = String(e.id ?? '').toLowerCase(), version = String(e.version ?? '');
+  if (!K.idRe.test(id) || id !== String(e.id)) throw new HttpError(422, kind === 'guide' ? 'A guide\'s id is its site, in lower case (example.com).' : `The entry's id must be lower-case letters, digits and dashes (at most 25).`);
   if (!VERSION_RE.test(version)) throw new HttpError(422, 'The entry\'s version must look like 1.2.3.');
   const sha256 = String(e.sha256 ?? '').toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new HttpError(422, 'The entry needs the zip\'s SHA-256.');
@@ -110,37 +165,35 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const source = String(e.url ?? '');
   if (!source.startsWith(prefix) || !/^[\w.-]+\.zip$/.test(source.slice(prefix.length))) throw new HttpError(422, `The zip must be on this repo's release for ${tag}: ${prefix}<name>.zip`);
 
-  const owner = await db.prepare('SELECT repo, latest FROM apps WHERE id = ?').bind(id).first();
-  if (owner && owner.repo !== repo) throw new HttpError(403, `The id "${id}" belongs to another repo.`);
-  const same = await db.prepare('SELECT sha256 FROM versions WHERE app_id = ? AND version = ?').bind(id, version).first();
+  const owner = await db.prepare('SELECT repo, latest FROM items WHERE kind = ? AND id = ?').bind(kind, id).first();
+  if (owner && owner.repo !== repo) throw new HttpError(403, `The ${K.label} "${id}" belongs to another repo.`);
+  const same = await db.prepare('SELECT sha256 FROM versions WHERE kind = ? AND item_id = ? AND version = ?').bind(kind, id, version).first();
   if (same) {
-    if (same.sha256 === sha256) return { id, version, latest: owner?.latest ?? version, unchanged: true };
+    if (same.sha256 === sha256) return { kind, id, version, latest: owner?.latest ?? version, unchanged: true };
     throw new HttpError(409, `${id} ${version} is already published with another zip. Versions never change: publish a new version.`);
   }
 
-  const res = await fetcher(source, { redirect: 'follow', headers: { 'user-agent': 'sqiril-apps-list' } });
+  const res = await fetcher(source, { redirect: 'follow', headers: { 'user-agent': 'sqiril-catalog' } });
   if (!res.ok) throw new HttpError(422, `The zip could not be downloaded from the release (${res.status}).`);
   const zip = await readLimited(res, LIMITS.zip, 'The zip');
   if (zip.length !== size) throw new HttpError(422, `The zip is ${zip.length} bytes, but the entry says ${size}.`);
   if (hex(await crypto.subtle.digest('SHA-256', zip)) !== sha256) throw new HttpError(422, 'The zip does not match the entry\'s SHA-256.');
-  let manifest;
-  try {
-    const files = unzipSync(zip, { filter: (f) => f.name === 'app.json' });
-    manifest = JSON.parse(new TextDecoder().decode(files['app.json']));
-  } catch { throw new HttpError(422, 'The zip has no readable app.json at its top.'); }
-  if (manifest?.id !== id || manifest?.version !== version) throw new HttpError(422, `The zip's app.json says ${manifest?.id} ${manifest?.version}, not ${id} ${version}.`);
+  let files;
+  try { files = unzipSync(zip, { filter: (f) => K.files.includes(f.name) }); } catch { throw new HttpError(422, 'The zip is not readable.'); }
+  const wrong = K.check(files, id, version);
+  if (wrong) throw new HttpError(422, wrong);
 
   const latest = !owner || compareVersions(version, owner.latest) > 0 ? version : owner.latest;
   const fields = [cut(e.name, 60) || id, cut(e.description, 300), cut(e.author, 60), cut(e.license, 40), /^https:\/\/[^\s"'<>]{3,200}$/.test(homepage) ? homepage : '', icon];
   const write = latest === version
-    ? db.prepare(`INSERT INTO apps (id, repo, name, description, author, license, homepage, icon, latest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT (id) DO UPDATE SET name = excluded.name, description = excluded.description, author = excluded.author, license = excluded.license,
-        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, updated_at = datetime('now')`).bind(id, repo, ...fields, version)
-    : db.prepare('UPDATE apps SET updated_at = datetime(\'now\') WHERE id = ?').bind(id);
+    ? db.prepare(`INSERT INTO items (kind, id, repo, name, description, author, license, homepage, icon, latest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (kind, id) DO UPDATE SET name = excluded.name, description = excluded.description, author = excluded.author, license = excluded.license,
+        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, updated_at = datetime('now')`).bind(kind, id, repo, ...fields, version)
+    : db.prepare('UPDATE items SET updated_at = datetime(\'now\') WHERE kind = ? AND id = ?').bind(kind, id);
   await db.batch([
     write,
-    db.prepare('INSERT INTO versions (app_id, version, source_url, sha256, size, min_sqiril, tag, run_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, version, source, sha256, size, minSqiril, tag, String(claims.run_id ?? '')),
+    db.prepare('INSERT INTO versions (kind, item_id, version, source_url, sha256, size, min_sqiril, tag, run_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(kind, id, version, source, sha256, size, minSqiril, tag, String(claims.run_id ?? '')),
   ]);
-  return { id, version, latest, unchanged: false };
+  return { kind, id, version, latest, unchanged: false };
 }
