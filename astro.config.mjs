@@ -1,11 +1,12 @@
 // The Sqiril Copilot site: a landing page and a download page (src/pages, Tailwind with the app's design tokens) and the docs
 // (Starlight, themed to match). Docs pages come from content/docs, (see
 // scripts/sync-docs.mjs), copied in when the site starts or builds, and again whenever a docs file changes while `npm run dev` runs.
-// DOCS_SITE / DOCS_BASE set the address when it is published, e.g. DOCS_SITE=https://devaraj764.github.io DOCS_BASE=/sqiril-copilot-site/
+// DOCS_SITE / DOCS_BASE set the address when it is published. The apps list (src/lib/registry) needs the site at the root of its address.
 import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
+import cloudflare from '@astrojs/cloudflare';
 import { sync, DOCS, VERSION as version } from './scripts/sync-docs.mjs';
 
 const base = process.env.DOCS_BASE || '/';
@@ -29,6 +30,10 @@ const watchDocs = {
 export default defineConfig({
   site: process.env.DOCS_SITE || 'https://devaraj764.github.io',
   base,
+  // Pages are built ahead; the apps list API (src/pages/api, apps-index.json) runs on Cloudflare Workers with a D1 database.
+  // Images are made at build time and nothing uses sessions, so the adapter adds no Images or KV binding.
+  adapter: cloudflare({ imageService: 'compile' }),
+  session: false,
   vite: {
     plugins: [tailwindcss()],
     define: { 'import.meta.env.SQIRIL_VERSION': JSON.stringify(version), 'import.meta.env.SQIRIL_GOATCOUNTER': JSON.stringify(counter) },

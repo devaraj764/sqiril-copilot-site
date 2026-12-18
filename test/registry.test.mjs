@@ -1,0 +1,165 @@
+// The apps list API: run against a real SQLite database with the D1 tables (migrations/), a signing key made here in place of GitHub's,
+// and a fake GitHub release to download from.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { zipSync, strToU8 } from 'fflate';
+import { verifyGithubToken, ISSUER, AUDIENCE } from '../src/lib/registry/github-oidc.js';
+import { list, app, index, download, publish, compareVersions } from '../src/lib/registry/registry.js';
+import { HttpError } from '../src/lib/registry/errors.js';
+
+/** The part of D1's API the registry uses, over node:sqlite. */
+function d1(sqlite) {
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => sqlite.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+    run: async () => { const r = sqlite.prepare(sql).run(...args); return { meta: { changes: r.changes } }; },
+    _run: () => sqlite.prepare(sql).run(...args),
+  });
+  return {
+    prepare: (sql) => stmt(sql),
+    batch: async (list) => { sqlite.exec('BEGIN'); try { for (const s of list) s._run(); sqlite.exec('COMMIT'); } catch (e) { sqlite.exec('ROLLBACK'); throw e; } },
+  };
+}
+function freshDb({ seed = false } = {}) {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec('PRAGMA foreign_keys = ON');
+  sqlite.exec(fs.readFileSync(new URL('../migrations/0001_registry.sql', import.meta.url), 'utf8'));
+  if (seed) sqlite.exec(fs.readFileSync(new URL('../migrations/0002_file_tools.sql', import.meta.url), 'utf8'));
+  return { db: d1(sqlite), sqlite };
+}
+
+// A signing key in place of GitHub's, and tokens signed with it.
+const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const keys = [{ ...publicKey.export({ format: 'jwk' }), kid: 'test-key', use: 'sig', alg: 'RS256' }];
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+function token(claims = {}, { key = privateKey, kid = 'test-key', alg = 'RS256' } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const body = `${b64({ alg, kid, typ: 'JWT' })}.${b64({ iss: ISSUER, aud: AUDIENCE, exp: now + 300, nbf: now - 5, repository: 'devaraj764/sqiril-file-tools', ref: 'refs/tags/v0.2.0', run_id: '42', ...claims })}`;
+  return `${body}.${crypto.sign('sha256', Buffer.from(body), key).toString('base64url')}`;
+}
+
+// An app release: a zip with app.json, its entry, and a fetcher that serves it at the release address.
+function release({ id = 'file-tools', version = '0.2.0', repo = 'devaraj764/sqiril-file-tools', tag = `v${version}`, manifest } = {}) {
+  const zip = zipSync({ 'app.json': strToU8(JSON.stringify(manifest ?? { id, version })), 'server.mjs': strToU8('// app') });
+  const url = `https://github.com/${repo}/releases/download/${tag}/${id}-${version}.zip`;
+  const entry = { id, name: 'File tools', version, description: 'Files', author: 'Sqiril', license: 'MIT', homepage: `https://github.com/${repo}`, minSqirilVersion: '0.1.0', icon: 'data:image/svg+xml;base64,PHN2Zy8+', url, sha256: crypto.createHash('sha256').update(zip).digest('hex'), size: zip.length };
+  const fetcher = async (u) => (u === url ? new Response(zip, { headers: { 'content-length': String(zip.length) } }) : new Response('missing', { status: 404 }));
+  return { zip, entry, fetcher };
+}
+const rejects = (p, status, re) => assert.rejects(p, (e) => e instanceof HttpError && e.status === status && (!re || re.test(e.message)));
+
+test('versions sort as numbers, a pre-release before its release', () => {
+  assert.equal(compareVersions('0.10.0', '0.9.9'), 1);
+  assert.equal(compareVersions('1.0.0-beta.1', '1.0.0'), -1);
+  assert.equal(compareVersions('1.0.0', '1.0.0'), 0);
+});
+
+test('a GitHub token is accepted only when signed, from GitHub, for this list and current', async () => {
+  const claims = await verifyGithubToken(token(), { keys });
+  assert.equal(claims.repository, 'devaraj764/sqiril-file-tools');
+  const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  await rejects(verifyGithubToken(token({}, { key: other }), { keys }), 401, /signature/);
+  await rejects(verifyGithubToken(token({}, { kid: 'nope' }), { keys }), 401, /not signed by GitHub/);
+  await rejects(verifyGithubToken(token({ iss: 'https://evil.example' }), { keys }), 401, /issued/);
+  await rejects(verifyGithubToken(token({ aud: 'something-else' }), { keys }), 401, /audience/);
+  await rejects(verifyGithubToken(token({ exp: Math.floor(Date.now() / 1000) - 600 }), { keys }), 401, /expired/);
+  await rejects(verifyGithubToken('not.a.token', { keys }), 401);
+  await rejects(verifyGithubToken('', { keys }), 401);
+  const [h, , s] = token().split('.');
+  await rejects(verifyGithubToken(`${h}.${b64({ iss: ISSUER, aud: AUDIENCE, exp: 9e9, repository: 'someone/else' })}.${s}`, { keys }), 401, /signature/, 'changed claims break the signature');
+});
+
+test('the seeded list serves File tools 0.1.0, with the download on this site', async () => {
+  const { db } = freshDb({ seed: true });
+  const idx = await index(db, 'https://apps.example');
+  assert.equal(idx.apps.length, 1);
+  const [a] = idx.apps;
+  assert.equal(a.id, 'file-tools');
+  assert.equal(a.version, '0.1.0');
+  assert.equal(a.url, 'https://apps.example/apps/download/file-tools-0.1.0.zip');
+  assert.equal(a.sha256, 'bd1810cc9d4f71c0fb0da829b8ab00e3211f5a70152f8ff9014752f220a8afda');
+  assert.equal(a.size, 783871);
+  assert.match(a.icon, /^data:image\/svg\+xml;base64,/);
+  assert.equal(await download(db, 'file-tools-0.1.0.zip'), 'https://github.com/devaraj764/sqiril-file-tools/releases/download/v0.1.0/file-tools-0.1.0.zip');
+  assert.equal((await list(db))[0].downloads, 1, 'the download was counted');
+  await rejects(download(db, 'file-tools-9.9.9.zip'), 404);
+  await rejects(download(db, '../etc/passwd'), 404);
+});
+
+test('a release workflow publishes a new version, and it becomes the latest', async () => {
+  const { db } = freshDb({ seed: true });
+  const r = release();
+  const claims = await verifyGithubToken(token(), { keys });
+  assert.deepEqual(await publish(db, claims, r.entry, { fetcher: r.fetcher }), { id: 'file-tools', version: '0.2.0', latest: '0.2.0', unchanged: false });
+  const [a] = (await index(db, 'https://apps.example')).apps;
+  assert.equal(a.version, '0.2.0');
+  assert.equal(a.sha256, r.entry.sha256);
+  const detail = await app(db, 'file-tools');
+  assert.deepEqual(detail.versions.map((v) => v.version), ['0.2.0', '0.1.0']);
+  assert.equal(detail.versions[0].tag, 'v0.2.0');
+  assert.equal((await publish(db, claims, r.entry, { fetcher: r.fetcher })).unchanged, true, 'publishing the same zip again changes nothing');
+  const other = release({ manifest: { id: 'file-tools', version: '0.2.0', extra: 1 } });
+  await rejects(publish(db, claims, other.entry, { fetcher: other.fetcher }), 409, /already published/);
+});
+
+test('an older version can be added without replacing the latest', async () => {
+  const { db } = freshDb({ seed: true });
+  const r = release({ version: '0.0.9' });
+  const done = await publish(db, await verifyGithubToken(token({ ref: 'refs/tags/v0.0.9' }), { keys }), r.entry, { fetcher: r.fetcher });
+  assert.equal(done.latest, '0.1.0');
+  assert.equal((await index(db, 'https://x')).apps[0].version, '0.1.0');
+});
+
+test('a first publish adds a new app owned by its repo', async () => {
+  const { db, sqlite } = freshDb();
+  sqlite.exec("INSERT INTO publishers (repo) VALUES ('devaraj764/sqiril-sheets')");
+  const r = release({ id: 'sheets', version: '0.1.0', repo: 'devaraj764/sqiril-sheets' });
+  const claims = await verifyGithubToken(token({ repository: 'devaraj764/sqiril-sheets', ref: 'refs/tags/v0.1.0' }), { keys });
+  await publish(db, claims, r.entry, { fetcher: r.fetcher });
+  assert.deepEqual((await list(db)).map((a) => [a.id, a.repo]), [['sheets', 'devaraj764/sqiril-sheets']]);
+});
+
+test('publishing is refused for the wrong repo, tag, address, zip or entry', async () => {
+  const { db, sqlite } = freshDb({ seed: true });
+  const claims = await verifyGithubToken(token(), { keys });
+  const r = release();
+  const pub = (c, e, f = r.fetcher) => publish(db, c, e, { fetcher: f });
+
+  await rejects(pub({ ...claims, repository: 'stranger/repo' }, r.entry), 403, /not on the list/);
+  sqlite.exec("INSERT INTO publishers (repo) VALUES ('devaraj764/sqiril-sheets')");
+  const theirs = release({ repo: 'devaraj764/sqiril-sheets' });
+  await rejects(pub({ ...claims, repository: 'devaraj764/sqiril-sheets' }, theirs.entry, theirs.fetcher), 403, /belongs to another repo/);
+  await rejects(pub({ ...claims, ref: 'refs/heads/main' }, r.entry), 403, /tag/);
+  await rejects(pub({ ...claims, ref: 'refs/tags/v9.9.9' }, r.entry), 422, /release for v9\.9\.9/, 'the zip must be on the tag the token was made for');
+  await rejects(pub(claims, { ...r.entry, url: 'https://evil.example/file-tools-0.2.0.zip' }), 422, /release/);
+  await rejects(pub(claims, { ...r.entry, url: `https://github.com/devaraj764/other/releases/download/v0.2.0/x.zip` }), 422, /release/);
+  await rejects(pub(claims, { ...r.entry, sha256: 'a'.repeat(64) }), 422, /SHA-256/);
+  await rejects(pub(claims, { ...r.entry, size: r.entry.size + 1 }), 422, /bytes/);
+  await rejects(pub(claims, { ...r.entry, id: 'Bad Id' }), 422, /id/);
+  await rejects(pub(claims, { ...r.entry, version: 'latest' }), 422, /version/);
+  await rejects(pub(claims, { ...r.entry, icon: 'data:text/html;base64,PGgxPg==' }), 422, /icon/);
+  await rejects(pub(claims, { ...r.entry, size: 6 * 1024 * 1024 }), 422, /size/);
+  await rejects(pub(claims, r.entry, async () => new Response('gone', { status: 404 })), 422, /could not be downloaded/);
+  const lying = release({ manifest: { id: 'file-tools', version: '0.1.5' } });
+  await rejects(pub(claims, lying.entry, lying.fetcher), 422, /app\.json says/);
+  const noManifest = { ...r };
+  const bare = zipSync({ 'server.mjs': strToU8('x') });
+  noManifest.entry = { ...r.entry, sha256: crypto.createHash('sha256').update(bare).digest('hex'), size: bare.length };
+  await rejects(pub(claims, noManifest.entry, async () => new Response(bare)), 422, /app\.json/);
+  assert.equal((await index(db, 'https://x')).apps[0].version, '0.1.0', 'nothing was published');
+});
+
+test('a hidden app or a withdrawn version is not served', async () => {
+  const { db, sqlite } = freshDb({ seed: true });
+  sqlite.exec("UPDATE versions SET yanked = 1 WHERE app_id = 'file-tools'");
+  assert.equal((await index(db, 'https://x')).apps.length, 0);
+  await rejects(download(db, 'file-tools-0.1.0.zip'), 404);
+  sqlite.exec("UPDATE versions SET yanked = 0; UPDATE apps SET listed = 0");
+  assert.equal((await list(db)).length, 0);
+  await rejects(app(db, 'file-tools'), 404);
+  await rejects(download(db, 'file-tools-0.1.0.zip'), 404);
+});

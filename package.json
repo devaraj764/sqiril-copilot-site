@@ -8,15 +8,24 @@
     "build": "astro build",
     "preview": "astro preview",
     "sync": "node scripts/sync-docs.mjs",
-    "test": "node --test test/site.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "deploy": "cf deploy",
+    "types": "cf workers types",
+    "db:local": "node scripts/db-local.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/starlight": "^0.43.2",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
+    "fflate": "^0.8.4",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "cf": "^1.1.0",
+    "typescript": "^6"
   }
 }

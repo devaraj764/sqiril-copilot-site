@@ -2,7 +2,7 @@
 title: Apps
 parent: User guide
 nav_order: 4
-description: Add-ons that let the Copilot work with your Word and Excel files.
+description: Add-ons that let the Copilot preview, manage and edit your files.
 ---
 
 # Apps
@@ -13,14 +13,26 @@ description: Add-ons that let the Copilot work with your Word and Excel files.
 
 Apps are add-ons that give the Copilot new abilities. Open **Apps** in the Tools group of the control panel.
 
-## The apps that come with Sqiril
+## File tools
 
-| App | What the Copilot can do with it |
+**File tools** is Sqiril's own app for files. It is on the apps list, under **Available**.
+
+| Kind of file | What the Copilot can do with it |
 |---|---|
-| **Word documents** | Read a Word (`.docx`) file, make a new one from text, and replace text inside one. |
-| **Excel spreadsheets** | Read the sheets and cells of an Excel (`.xlsx`) file, make a new one from a table, and change cells. |
+| Any file or folder | Preview it, find, list, copy, move, rename, make folders, and delete. Deleted items go to a **Deleted by Sqiril** folder, so you can get them back. |
+| Word (`.docx`) | Read, make from text, replace text. |
+| Excel (`.xlsx`) | Read sheets, make from a table, change cells. |
+| Other spreadsheets (`.xls`, `.ods`, `.numbers`, `.csv`) | Read, or turn into `.xlsx`, `.ods` or `.csv`. |
+| Old Word (`.doc`) | Read the text. |
+| PowerPoint (`.pptx`) | Read slides and speaker notes, make a deck, replace text. |
+| PDF | Join, split, rotate, keep or remove pages, and make a PDF from pictures. |
+| Pictures (PNG, JPEG, GIF, BMP, TIFF) | Resize, crop, turn, flip, and change the format. |
+| Zip | List, unpack, and make. |
 
-Changes are saved as a copy unless you tell it to overwrite the original.
+Changes are saved as a copy unless you tell it to replace the original.
+
+{: .note }
+If you installed the older **Word documents** or **Excel spreadsheets** app, the Apps page shows it as replaced and its tools are off. Remove it and install **File tools**: it has the same tools.
 
 ## Install an app
 
@@ -31,10 +43,12 @@ Changes are saved as a copy unless you tell it to overwrite the original.
 
 Anything that changes a file asks you first. Use **Change** to edit the folders later, the switch to turn an app off, and the bin to remove it. Files it made stay in your folders.
 
+Sqiril starts an app when the Copilot first needs it and stops it after a minute of quiet, so an app uses no memory while idle.
+
 ## More apps
 
-- **More apps from the Sqiril apps list** shows apps published with Sqiril's releases. Each one is checked against its fingerprint after download and shown to you before anything is installed.
+- **Available** shows the Sqiril apps list. Each app is built in its own public repository, checked against its fingerprint after download, and shown to you before anything is installed.
 - **Install from a folder** is for an app you built or one someone gave you: a folder with an `app.json` and its program.
 
 {: .warning }
-An app is a small program that runs on your computer as you. Sqiril does not sandbox it. Install only apps you trust.
+An app is a small program that runs on your computer. Sqiril starts it in a sandbox: it can read and change only its own files and the folders you chose, and it cannot start other programs. It can still use the internet, so install only apps you trust.

@@ -45,18 +45,34 @@ A folder with an `app.json` and one program. Sqiril runs the program on the Node
 
 ## Keep to the folders
 
-An app should open files only inside the folders it was given. Sqiril passes them to the program, but it does not enforce them: **an app is not sandboxed**, and a program that ignores the list can read what you can. That is why the install screen says so, and why you should only install apps you trust.
+Sqiril runs every app in Node's sandbox. The app can read its own files, and read and change only the folders the person chose; anything else, starting other programs and native add-ons are refused. It can still use the internet, so the install screen says so. Ask for files only inside the folders you were given and answer "outside the folders you allowed" plainly when a path is not.
+
+Sqiril starts an app when the Copilot first calls one of its tools and stops it after a minute without calls, so an app uses no memory while it is idle. Keep start-up fast: load big libraries only when a tool needs them.
 
 ## Make it self-contained
 
-An app downloaded from the list is copied into Sqiril's data folder and run from there, so it cannot use any libraries except Node's own. Bundle yours into one file, for example with `esbuild` or `rolldown`. Sqiril's own builder does this for the apps it ships: in the Sqiril repository, `node scripts/build-apps.mjs <folder>` bundles each app, zips it with its `app.json` and icon, and writes an `index.json`.
+An app downloaded from the list is copied into Sqiril's data folder and run from there, so it cannot use any libraries except Node's own. Bundle yours, for example with `rolldown` or `esbuild`, and zip the result with its `app.json` and icon at the top of the zip. [File tools](https://github.com/devaraj764/sqiril-file-tools) is a complete example: `scripts/build.mjs` bundles the app (libraries in separate files that load when needed), zips it, and writes the release's `index-entry.json`.
 
-## Where the list lives
+## Put it on the apps list
 
-The apps that come with Sqiril are built by its release workflow: each release bundles every app in `packages/core/apps`, zips it, and attaches the zips and an `apps-index.json` to the release on GitHub. Sqiril's Apps page reads the list from the newest release, and the [apps page](../../apps/) on this site shows the same list. Nothing is copied by hand.
+Each app lives in its own GitHub repo and publishes itself. Neither Sqiril nor this site has to be rebuilt: a new app or version appears in Sqiril's Apps page within ten minutes of its release.
 
-The list has one entry per app: `id`, `name`, `version`, `description`, `author`, `license`, `homepage`, `minSqirilVersion`, `icon` (a `data:image/svg+xml;base64,…` address), `url` (the zip, next to the list), `sha256` and `size`.
+1. **Ask to be a publisher.** Open an issue in the [Sqiril repository](https://github.com/devaraj764/SqirilCopilot) with your app's repo. Only repos on the publishers list can publish, and the first repo to publish an app id owns it.
+2. **Release from a tag.** Your release workflow builds and tests the app, attaches the zip and `index-entry.json` to a GitHub release, then sends the entry to the list. Copy File tools' [release workflow](https://github.com/devaraj764/sqiril-file-tools/blob/main/.github/workflows/release.yml) and `scripts/publish.mjs`, and set the repo variable `SQIRIL_APPS_API` to this site's address. The workflow needs `permissions: id-token: write`.
+3. **The list checks it.** No password or key is stored in your repo: GitHub signs a token that names your repo and tag, and the list checks that signature. It then downloads the zip from your release for that tag, and accepts it only if the size and SHA-256 match the entry and the zip's `app.json` says the same id and version. A version never changes once published; to fix one, publish a new version.
+
+The list is a small database behind this site, open to read:
+
+| Address | What it gives |
+|---|---|
+| `/apps-index.json` | The list Sqiril reads: the newest version of every app |
+| `/api/apps` | Every app on the list |
+| `/api/apps/<id>` | One app with all its versions |
+| `/apps/download/<id>-<version>.zip` | The download; it sends you on to the zip on the app's GitHub release |
+| `POST /api/publish` | Used by release workflows, as above |
+
+Each entry has `id`, `name`, `version`, `description`, `author`, `license`, `homepage`, `minSqirilVersion`, `icon` (a `data:image/svg+xml;base64,…` address), `url`, `sha256` and `size`.
 
 Sqiril downloads the zip, checks it against the `sha256`, checks that every file name stays inside the folder, and checks that `app.json` says the same id and version as the list, before it shows the install screen. The fingerprint proves the file is the one that was listed; it does not prove the program is safe.
 
-Until there is a place for other people's apps, put yours in a folder and install it from **Apps > An app from a folder**. To have an app shipped with Sqiril, open a pull request that adds it under `packages/core/apps` in the [Sqiril repository](https://github.com/devaraj764/SqirilCopilot).
+While you build an app, install it from a folder instead: **Apps > An app from a folder**.
