@@ -11,10 +11,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 const ICON = /^data:image\/(svg\+xml|png);base64,[A-Za-z0-9+/=]*$/;
 const SECTIONS = { app: ['Apps', 'Programs that give the Copilot new tools, run in a sandbox and kept to the folders you choose.'], guide: ['Site guides', 'How a website works and how to do each thing on it, so the Copilot gets it right the first time.'], plugin: ['Plugins', 'Ready-made connections to services, added to Sqiril in one step.'] };
-const lists = {};
+const lists = {}, soon = {};
 for (const kind of Object.keys(KINDS)) {
-  try { lists[kind] = (await index(env.DB, kind, Astro.url.origin))[KINDS[kind].plural].map((a) => (a.icon && ICON.test(a.icon) ? a : { ...a, icon: '' })); }
-  catch (e) { console.error(e); lists[kind] = []; }
+  try {
+    const i = await index(env.DB, kind, Astro.url.origin);
+    lists[kind] = i[KINDS[kind].plural].map((a) => (a.icon && ICON.test(a.icon) ? a : { ...a, icon: '' }));
+    soon[kind] = i.soon;
+  } catch (e) { console.error(e); lists[kind] = []; soon[kind] = []; }
 }
 ---
 <Site title="Apps, guides and plugins for Sqiril Copilot" description="Add-ons that give the Copilot new abilities: apps for your files, guides for websites, and plugins for services. Install them from Sqiril.">
@@ -31,7 +34,7 @@ for (const kind of Object.keys(KINDS)) {
       <h2 class="text-2xl font-semibold tracking-tight">{title} <span class="text-base font-normal text-muted-foreground">{lists[kind].length}</span></h2>
       <p class="mt-1 text-sm text-muted-foreground">{about}</p>
       <div class="mt-4 grid gap-4">
-        {!lists[kind].length && <p class="rounded-2xl border border-dashed border-border/80 p-5 text-sm text-muted-foreground">Nothing here yet. <a class="text-primary underline underline-offset-2" href={u('developer/apps/')}>Publish the first one.</a></p>}
+        {!lists[kind].length && !soon[kind].length && <p class="rounded-2xl border border-dashed border-border/80 p-5 text-sm text-muted-foreground">Nothing here yet. <a class="text-primary underline underline-offset-2" href={u('developer/apps/')}>Publish the first one.</a></p>}
         {lists[kind].map((a) => (
           <div class="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
             {a.icon && <img src={a.icon} alt="" class="size-14 shrink-0 rounded-xl" />}
@@ -43,6 +46,15 @@ for (const kind of Object.keys(KINDS)) {
                 <summary class="cursor-pointer font-medium text-primary">Fingerprint</summary>
                 <p class="mt-1">Sqiril checks the download against this SHA-256 before installing: <span class="break-all font-mono">{a.sha256}</span></p>
               </details>
+            </div>
+          </div>
+        ))}
+        {soon[kind].map((a) => (
+          <div class="flex items-start gap-4 rounded-2xl border border-dashed border-border/80 p-5">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-lg font-semibold tracking-tight">{a.name} <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Coming soon</span></h3>
+              <p class="mt-1 text-sm text-muted-foreground">{a.description}</p>
+              {a.homepage && <p class="mt-2 text-xs"><a class="text-primary underline underline-offset-2" href={a.homepage}>Follow on GitHub</a></p>}
             </div>
           </div>
         ))}

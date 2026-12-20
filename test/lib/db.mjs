@@ -16,11 +16,13 @@ export function d1(sqlite) {
   };
 }
 
-/** A new in-memory database with migrations/0001 (and 0002, File tools 0.1.0, when `seed`). */
+/** A new in-memory database with migrations/0001 (and 0002, File tools 0.1.0, and 0004, the editors as Coming soon, when `seed`), plus 0003 always. */
 export function freshDb({ seed = false } = {}) {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec(fs.readFileSync(new URL('../../migrations/0001_registry.sql', import.meta.url), 'utf8'));
   if (seed) sqlite.exec(fs.readFileSync(new URL('../../migrations/0002_file_tools.sql', import.meta.url), 'utf8'));
+  sqlite.exec(fs.readFileSync(new URL('../../migrations/0003_status.sql', import.meta.url), 'utf8'));
+  if (seed) sqlite.exec(fs.readFileSync(new URL('../../migrations/0004_coming_soon.sql', import.meta.url), 'utf8'));
   return { db: d1(sqlite), sqlite };
 }

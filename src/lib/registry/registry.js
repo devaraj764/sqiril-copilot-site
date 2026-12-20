@@ -77,7 +77,7 @@ export function compareVersions(a, b) {
   return pa < pb ? -1 : 1;
 }
 
-const summary = (r) => ({ kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage, icon: r.icon, repo: r.repo, downloads: r.downloads, updatedAt: r.updated_at });
+const summary = (r) => ({ kind: r.kind, id: r.id, name: r.name, version: r.status === 'soon' ? '' : r.latest, status: r.status ?? 'released', toolsOnly: !!r.tools_only, description: r.description, author: r.author, license: r.license, homepage: r.homepage, icon: r.icon, repo: r.repo, downloads: r.downloads, updatedAt: r.updated_at });
 
 export async function list(db, kind) {
   const { results } = await db.prepare('SELECT * FROM items WHERE kind = ? AND listed = 1 ORDER BY name COLLATE NOCASE').bind(kind).all();
@@ -95,13 +95,17 @@ export async function item(db, kind, id) {
 
 export async function index(db, kind, origin) {
   const { results } = await db.prepare(`SELECT i.*, v.sha256, v.size, v.min_sqiril FROM items i JOIN versions v ON v.kind = i.kind AND v.item_id = i.id AND v.version = i.latest
-    WHERE i.kind = ? AND i.listed = 1 AND v.yanked = 0 ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
+    WHERE i.kind = ? AND i.listed = 1 AND i.status = 'released' AND v.yanked = 0 ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
+  const soon = await db.prepare("SELECT * FROM items WHERE kind = ? AND listed = 1 AND status = 'soon' ORDER BY name COLLATE NOCASE").bind(kind).all();
   return {
     about: `The Sqiril ${KINDS[kind].plural}. Each is built and released in its own GitHub repo; its release workflow publishes it here.`,
     [KINDS[kind].plural]: results.map((r) => ({
       kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
       minSqirilVersion: r.min_sqiril, icon: r.icon, url: `${origin}/download/${KINDS[kind].plural}/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size,
+      ...(r.tools_only ? { toolsOnly: true } : {}),
     })),
+    // Listed but not released yet: Sqiril shows these as Coming soon. They have no download, so they are not in the list above.
+    soon: soon.results.map((r) => ({ kind: r.kind, id: r.id, name: r.name, description: r.description, author: r.author, homepage: r.homepage, icon: r.icon })),
   };
 }
 
@@ -157,6 +161,7 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new HttpError(422, 'The entry needs the zip\'s SHA-256.');
   const size = Number(e.size);
   if (!Number.isInteger(size) || size <= 0 || size > LIMITS.zip) throw new HttpError(422, `The entry's size must be the zip's size, at most ${LIMITS.zip / 1024 / 1024} MB.`);
+  const toolsOnly = e.toolsOnly === undefined ? null : e.toolsOnly ? 1 : 0; // null leaves a flag already set on the item alone
   const icon = String(e.icon ?? '');
   if (icon && (!ICON_RE.test(icon) || icon.length > LIMITS.icon)) throw new HttpError(422, 'The icon must be an SVG or PNG data address under 64 KB.');
   const homepage = String(e.homepage ?? '').trim();
@@ -186,9 +191,10 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const latest = !owner || compareVersions(version, owner.latest) > 0 ? version : owner.latest;
   const fields = [cut(e.name, 60) || id, cut(e.description, 300), cut(e.author, 60), cut(e.license, 40), /^https:\/\/[^\s"'<>]{3,200}$/.test(homepage) ? homepage : '', icon];
   const write = latest === version
-    ? db.prepare(`INSERT INTO items (kind, id, repo, name, description, author, license, homepage, icon, latest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ? db.prepare(`INSERT INTO items (kind, id, repo, name, description, author, license, homepage, icon, latest, tools_only) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?11, 0))
         ON CONFLICT (kind, id) DO UPDATE SET name = excluded.name, description = excluded.description, author = excluded.author, license = excluded.license,
-        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, updated_at = datetime('now')`).bind(kind, id, repo, ...fields, version)
+        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, status = 'released', tools_only = COALESCE(?11, items.tools_only),
+        updated_at = datetime('now')`).bind(kind, id, repo, ...fields, version, toolsOnly)
     : db.prepare('UPDATE items SET updated_at = datetime(\'now\') WHERE kind = ? AND id = ?').bind(kind, id);
   await db.batch([
     write,

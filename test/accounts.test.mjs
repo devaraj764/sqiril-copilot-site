@@ -93,7 +93,7 @@ test('a maker registers a public repo they administer, and sees what it publishe
   assert.deepEqual(me.repos.map((r) => r.repo), ['maker/tool']);
   assert.deepEqual(me.items, []);
   const admin = await signedIn(db, github({ user: { id: 36478023, login: 'devaraj764' } }));
-  assert.deepEqual((await account(db, admin.user)).items.map((i) => [i.kind, i.id]), [['app', 'file-tools']]);
+  assert.deepEqual((await account(db, admin.user)).items.map((i) => [i.kind, i.id]), [['app', 'docs'], ['app', 'file-tools'], ['app', 'notes'], ['app', 'pdf'], ['app', 'sheets'], ['app', 'slides']]);
 });
 
 test('an admin can register a repo they do not administer; only the owner or an admin removes it', async () => {
