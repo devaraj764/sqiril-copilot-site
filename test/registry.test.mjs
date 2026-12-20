@@ -218,3 +218,10 @@ test('the list says which apps are tool packs and which are Coming soon, and a f
   assert.equal((await index(db, 'app', 'https://apps.example')).apps.find((a) => a.id === 'file-tools').toolsOnly, undefined);
   void sqlite;
 });
+
+test('the editors listed as Coming soon come with an icon, and the list serves it', async () => {
+  const { db } = freshDb({ seed: true });
+  const soon = (await index(db, 'app', 'https://apps.example')).soon;   // the list the apps API serves
+  assert.deepEqual(soon.map((s) => s.id), ['docs', 'notes', 'pdf', 'sheets', 'slides']);
+  for (const s of soon) assert.match(s.icon, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/, `${s.id} has an icon`);
+});
