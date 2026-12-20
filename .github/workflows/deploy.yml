@@ -22,5 +22,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm test
+      - name: Write down the database restore point (shown in this run's summary)
+        run: npm run db:bookmark
       - run: npm run db:migrate < /dev/null
       - run: npm run deploy

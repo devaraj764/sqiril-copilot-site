@@ -12,6 +12,7 @@
     "deploy": "cf deploy",
     "types": "cf workers types",
     "db:local": "node scripts/db-local.mjs",
+    "db:bookmark": "node scripts/db-bookmark.mjs",
     "db:migrate": "cf d1 migrations apply c893b051-1508-4b35-9e30-10395f47f1b9"
   },
   "dependencies": {
