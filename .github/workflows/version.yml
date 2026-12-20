@@ -1,0 +1,37 @@
+# Keeps the version on the home and install pages equal to the newest Sqiril Copilot release, with no one editing a file. Every half hour it
+# reads the latest release; when it differs from content/version.json it updates the file, pushes it to main and starts the deploy (a push
+# made with this workflow's own token does not start other workflows, so the deploy is started by name). It needs no secret of its own.
+name: version
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: version
+  cancel-in-progress: false
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Compare the latest release with content/version.json
+        id: v
+        run: node scripts/sync-version.mjs "$(gh api repos/devaraj764/SqirilCopilot/releases/latest --jq .tag_name)"
+      - name: Commit it and deploy
+        if: steps.v.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/version.json
+          git commit -m "Version $VERSION"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
