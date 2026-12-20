@@ -94,14 +94,17 @@ export async function item(db, kind, id) {
 }
 
 export async function index(db, kind, origin) {
-  const { results } = await db.prepare(`SELECT i.*, v.sha256, v.size, v.min_sqiril FROM items i JOIN versions v ON v.kind = i.kind AND v.item_id = i.id AND v.version = i.latest
-    WHERE i.kind = ? AND i.listed = 1 AND i.status = 'released' AND v.yanked = 0 ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
+  // An item with a `server` (a plugin that is only a pointer) needs no version row; any other item is listed through its newest version's zip.
+  const { results } = await db.prepare(`SELECT i.*, v.sha256, v.size, v.min_sqiril FROM items i LEFT JOIN versions v ON v.kind = i.kind AND v.item_id = i.id AND v.version = i.latest
+    WHERE i.kind = ? AND i.listed = 1 AND i.status = 'released' AND ((i.server <> '' AND v.version IS NULL) OR v.yanked = 0) ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
   const soon = await db.prepare("SELECT * FROM items WHERE kind = ? AND listed = 1 AND status = 'soon' ORDER BY name COLLATE NOCASE").bind(kind).all();
   return {
-    about: `The Sqiril ${KINDS[kind].plural}. Each is built and released in its own GitHub repo; its release workflow publishes it here.`,
+    about: `The Sqiril ${KINDS[kind].plural}. Apps and guides are built and released in their own GitHub repos; a release workflow publishes each here. A plugin may be only a pointer, listed with its server.`,
     [KINDS[kind].plural]: results.map((r) => ({
       kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
-      minSqirilVersion: r.min_sqiril, icon: r.icon, url: `${origin}/download/${KINDS[kind].plural}/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size,
+      minSqirilVersion: r.min_sqiril ?? '', icon: r.icon,
+      // a pointer carries what it points at; everything else is a zip with its fingerprint
+      ...(r.server && r.sha256 === null ? { server: JSON.parse(r.server) } : { url: `${origin}/download/${KINDS[kind].plural}/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size }),
       ...(r.tools_only ? { toolsOnly: true } : {}),
       ...(r.opens ? { opens: r.opens.split(' ') } : {}),
     })),

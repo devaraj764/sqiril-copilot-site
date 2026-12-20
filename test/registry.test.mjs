@@ -178,7 +178,7 @@ test('a plugin needs a plugin.json naming one MCP server', async () => {
   const claims = await verifyGithubToken(token({ ref: 'refs/tags/v1.0.0' }), { keys });
   const ok = kindRelease('plugin', { 'plugin.json': { id: 'linear', version: '1.0.0', name: 'Linear', server: { url: 'https://mcp.linear.app/sse' } } }, { id: 'linear' });
   await publish(db, claims, ok.entry, { fetcher: ok.fetcher });
-  assert.deepEqual((await list(db, 'plugin')).map((x) => x.id), ['linear']);
+  assert.ok((await list(db, 'plugin')).some((x) => x.id === 'linear'), 'the published plugin is listed, beside the seeded pointers');
   const both = kindRelease('plugin', { 'plugin.json': { id: 'two', version: '1.0.0', server: { url: 'https://x.example', command: 'node' } } }, { id: 'two' });
   await rejects(publish(db, claims, both.entry, { fetcher: both.fetcher }), 422, /either/);
   const plain = kindRelease('plugin', { 'plugin.json': { id: 'http', version: '1.0.0', server: { url: 'http://x.example' } } }, { id: 'http' });
@@ -243,4 +243,35 @@ test('the list says which kinds of file an app opens: from the editors listed be
   const r2 = release({ id: 'sheets', repo: 'devaraj764/sqiril-sheets', version: '0.1.1' });
   await publish(db, await verifyGithubToken(token({ repository: 'devaraj764/sqiril-sheets', ref: 'refs/tags/v0.1.1' }), { keys }), r2.entry, { fetcher: r2.fetcher });
   assert.deepEqual((await index(db, 'app', 'https://apps.example')).apps.find((a) => a.id === 'sheets').opens, ['.xlsx', '.xlsm', '.csv']);
+});
+
+test('a plugin that is only a pointer is listed with its server inline and no zip; a zip plugin keeps its download', async () => {
+  const { db } = freshDb();
+  const idx = await index(db, 'plugin', 'https://x');
+  const ids = idx.plugins.map((p) => p.id);
+  for (const id of ['fetch', 'time', 'duckduckgo', 'wikipedia', 'context7', 'deepwiki', 'mslearn', 'cfdocs']) assert.ok(ids.includes(id), id);
+  const fetchP = idx.plugins.find((p) => p.id === 'fetch'), web = idx.plugins.find((p) => p.id === 'context7');
+  assert.deepEqual(fetchP.server, { command: 'uvx', args: ['mcp-server-fetch'] });
+  assert.deepEqual(web.server, { url: 'https://mcp.context7.com/mcp' });
+  for (const p of idx.plugins) { assert.equal(p.url, undefined, `${p.id} has no zip`); assert.equal(p.sha256, undefined); assert.match(p.version, /^\d+\.\d+\.\d+$/); assert.match(p.homepage, /^https:\/\//); assert.ok(p.description.length > 20); }
+  assert.equal(JSON.stringify(idx).includes('"env"'), false, 'no environment values are listed');
+  // the same list for apps is untouched by plugins
+  assert.ok((await index(db, 'app', 'https://x')).apps.every((a) => a.server === undefined && a.url));
+  // a hidden plugin is not listed
+  await db.prepare("UPDATE items SET listed = 0 WHERE kind = 'plugin' AND id = 'time'").run();
+  assert.ok(!(await index(db, 'plugin', 'https://x')).plugins.some((p) => p.id === 'time'));
+});
+
+test('a plugin published as a zip is listed with its download, beside the pointer plugins', async () => {
+  const { db } = freshDb();
+  await db.prepare("INSERT INTO publishers (repo, user_id) VALUES ('someone/their-plugin', 36478023)").run();
+  const zip = zipSync({ 'plugin.json': strToU8(JSON.stringify({ id: 'theirs', version: '1.0.0', server: { url: 'https://theirs.example.com/mcp' } })) });
+  const sha = crypto.createHash('sha256').update(zip).digest('hex');
+  const url = 'https://github.com/someone/their-plugin/releases/download/v1.0.0/theirs-1.0.0.zip';
+  const fetcher = async (u) => (u === url ? new Response(zip, { headers: { 'content-length': String(zip.length) } }) : new Response('missing', { status: 404 }));
+  const claims = { repository: 'someone/their-plugin', ref: 'refs/tags/v1.0.0', run_id: '7' };
+  await publish(db, claims, { kind: 'plugin', id: 'theirs', name: 'Theirs', version: '1.0.0', description: 'x', author: 'y', license: 'MIT', homepage: 'https://example.com', url, sha256: sha, size: zip.length }, { fetcher });
+  const idx = await index(db, 'plugin', 'https://x'), theirs = idx.plugins.find((p) => p.id === 'theirs');
+  assert.equal(theirs.url, 'https://x/download/plugins/theirs-1.0.0.zip'); assert.equal(theirs.sha256, sha); assert.equal(theirs.server, undefined);
+  assert.ok(idx.plugins.find((p) => p.id === 'fetch').server);
 });
