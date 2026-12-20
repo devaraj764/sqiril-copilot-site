@@ -225,3 +225,22 @@ test('the editors listed as Coming soon come with an icon, and the list serves i
   assert.deepEqual(soon.map((s) => s.id), ['docs', 'notes', 'pdf', 'sheets', 'slides']);
   for (const s of soon) assert.match(s.icon, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/, `${s.id} has an icon`);
 });
+
+test('the list says which kinds of file an app opens: from the editors listed before, and from a release that says it', async () => {
+  const { db } = freshDb({ seed: true });
+  const soon = (await index(db, 'app', 'https://apps.example')).soon;
+  assert.deepEqual(Object.fromEntries(soon.map((s) => [s.id, s.opens])), { docs: ['.docx'], notes: ['.md', '.markdown', '.txt'], pdf: ['.pdf'], sheets: ['.xlsx', '.xlsm'], slides: ['.pptx'] });
+  const [ft] = (await index(db, 'app', 'https://apps.example')).apps;
+  assert.equal(ft.opens, undefined, 'an app that opens nothing does not say so');
+  // a release of Sheets says what it opens: written down, cleaned (lower case, only real extensions, no repeats)
+  const r = release({ id: 'sheets', repo: 'devaraj764/sqiril-sheets', version: '0.1.0' });
+  r.entry.opens = ['.XLSX', '.xlsm', 'xlsx', '.bad name', '.csv', '.xlsx'];
+  const sheetsClaims = await verifyGithubToken(token({ repository: 'devaraj764/sqiril-sheets', ref: 'refs/tags/v0.1.0' }), { keys });
+  await publish(db, sheetsClaims, r.entry, { fetcher: r.fetcher });
+  const sheets = (await index(db, 'app', 'https://apps.example')).apps.find((a) => a.id === 'sheets');
+  assert.deepEqual(sheets.opens, ['.xlsx', '.xlsm', '.csv']);
+  // a later release that does not say keeps what the item had
+  const r2 = release({ id: 'sheets', repo: 'devaraj764/sqiril-sheets', version: '0.1.1' });
+  await publish(db, await verifyGithubToken(token({ repository: 'devaraj764/sqiril-sheets', ref: 'refs/tags/v0.1.1' }), { keys }), r2.entry, { fetcher: r2.fetcher });
+  assert.deepEqual((await index(db, 'app', 'https://apps.example')).apps.find((a) => a.id === 'sheets').opens, ['.xlsx', '.xlsm', '.csv']);
+});

@@ -103,9 +103,10 @@ export async function index(db, kind, origin) {
       kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
       minSqirilVersion: r.min_sqiril, icon: r.icon, url: `${origin}/download/${KINDS[kind].plural}/${r.id}-${r.latest}.zip`, sha256: r.sha256, size: r.size,
       ...(r.tools_only ? { toolsOnly: true } : {}),
+      ...(r.opens ? { opens: r.opens.split(' ') } : {}),
     })),
     // Listed but not released yet: Sqiril shows these as Coming soon. They have no download, so they are not in the list above.
-    soon: soon.results.map((r) => ({ kind: r.kind, id: r.id, name: r.name, description: r.description, author: r.author, homepage: r.homepage, icon: r.icon })),
+    soon: soon.results.map((r) => ({ kind: r.kind, id: r.id, name: r.name, description: r.description, author: r.author, homepage: r.homepage, icon: r.icon, ...(r.opens ? { opens: r.opens.split(' ') } : {}) })),
   };
 }
 
@@ -165,6 +166,8 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const icon = String(e.icon ?? '');
   if (icon && (!ICON_RE.test(icon) || icon.length > LIMITS.icon)) throw new HttpError(422, 'The icon must be an SVG or PNG data address under 64 KB.');
   const homepage = String(e.homepage ?? '').trim();
+  // the kinds of file the app opens, like [".xlsx"]: null (not said) leaves what the item has alone
+  const opens = Array.isArray(e.opens) ? [...new Set(e.opens.map((x) => String(x).toLowerCase()).filter((x) => /^\.[a-z0-9]{1,8}$/.test(x)))].slice(0, 12).join(' ') : null;
   const minSqiril = VERSION_RE.test(String(e.minSqirilVersion ?? '')) ? String(e.minSqirilVersion) : '';
   const prefix = `https://github.com/${claims.repository}/releases/download/${tag}/`;
   const source = String(e.url ?? '');
@@ -191,10 +194,10 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const latest = !owner || compareVersions(version, owner.latest) > 0 ? version : owner.latest;
   const fields = [cut(e.name, 60) || id, cut(e.description, 300), cut(e.author, 60), cut(e.license, 40), /^https:\/\/[^\s"'<>]{3,200}$/.test(homepage) ? homepage : '', icon];
   const write = latest === version
-    ? db.prepare(`INSERT INTO items (kind, id, repo, name, description, author, license, homepage, icon, latest, tools_only) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?11, 0))
+    ? db.prepare(`INSERT INTO items (kind, id, repo, name, description, author, license, homepage, icon, latest, tools_only, opens) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?11, 0), COALESCE(?12, ''))
         ON CONFLICT (kind, id) DO UPDATE SET name = excluded.name, description = excluded.description, author = excluded.author, license = excluded.license,
-        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, status = 'released', tools_only = COALESCE(?11, items.tools_only),
-        updated_at = datetime('now')`).bind(kind, id, repo, ...fields, version, toolsOnly)
+        homepage = excluded.homepage, icon = excluded.icon, latest = excluded.latest, status = 'released', tools_only = COALESCE(?11, items.tools_only), opens = COALESCE(?12, items.opens),
+        updated_at = datetime('now')`).bind(kind, id, repo, ...fields, version, toolsOnly, opens)
     : db.prepare('UPDATE items SET updated_at = datetime(\'now\') WHERE kind = ? AND id = ?').bind(kind, id);
   await db.batch([
     write,
