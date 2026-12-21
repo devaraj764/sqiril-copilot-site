@@ -28,5 +28,6 @@ export function freshDb({ seed = false } = {}) {
   if (seed) sqlite.exec(fs.readFileSync(new URL('../../migrations/0006_editor_icons.sql', import.meta.url), 'utf8'));
   sqlite.exec(fs.readFileSync(new URL('../../migrations/0007_opens.sql', import.meta.url), 'utf8'));
   sqlite.exec(fs.readFileSync(new URL('../../migrations/0008_plugin_servers.sql', import.meta.url), 'utf8'));
+  sqlite.exec(fs.readFileSync(new URL('../../migrations/0009_releases.sql', import.meta.url), 'utf8'));
   return { db: d1(sqlite), sqlite };
 }

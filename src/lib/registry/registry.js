@@ -69,15 +69,28 @@ export function kindOf(word) {
   return k;
 }
 
-/** -1, 0 or 1. A version with a pre-release part (1.2.0-beta.1) comes before the same version without one. */
+/**
+ * -1, 0 or 1. A version with a pre-release part (1.2.0-beta.1) comes before the same version without one. Pre-release parts compare dot by dot:
+ * numbers as numbers (beta.10 is after beta.9), a number before a word, and the shorter one first when the rest is equal. Build text after "+" is ignored.
+ */
 export function compareVersions(a, b) {
-  const [ma, pa = ''] = String(a).split(/[-+]/, 2), [mb, pb = ''] = String(b).split(/[-+]/, 2);
-  const x = ma.split('.').map(Number), y = mb.split('.').map(Number);
+  const split = (v) => { const [core, ...rest] = String(v).split('+')[0].split('-'); return [core.split('.').map(Number), rest.join('-')]; };
+  const [x, pa] = split(a), [y, pb] = split(b);
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
   if (pa === pb) return 0;
   if (!pa) return 1;
   if (!pb) return -1;
-  return pa < pb ? -1 : 1;
+  const ia = pa.split('.'), ib = pb.split('.');
+  for (let i = 0; i < Math.max(ia.length, ib.length); i++) {
+    if (ia[i] === undefined) return -1;
+    if (ib[i] === undefined) return 1;
+    if (ia[i] === ib[i]) continue;
+    const na = /^\d+$/.test(ia[i]), nb = /^\d+$/.test(ib[i]);
+    if (na && nb) return Number(ia[i]) < Number(ib[i]) ? -1 : 1;
+    if (na !== nb) return na ? -1 : 1;
+    return ia[i] < ib[i] ? -1 : 1;
+  }
+  return 0;
 }
 
 const summary = (r) => ({ kind: r.kind, id: r.id, name: r.name, version: r.status === 'soon' ? '' : r.latest, status: r.status ?? 'released', toolsOnly: !!r.tools_only, description: r.description, author: r.author, license: r.license, homepage: r.homepage, icon: r.icon, repo: r.repo, downloads: r.downloads, updatedAt: r.updated_at });

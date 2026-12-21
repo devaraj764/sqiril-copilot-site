@@ -1,11 +1,20 @@
 ---
-// Updates: what is new, how to update, and the newest version on GitHub (checked in the visitor's browser). Entries come from src/data/changelog.mjs.
+// Updates: what is new, how to update, and the newest version on GitHub (checked in the visitor's browser). The releases come from the database
+// (the releases table, filled by the Sqiril Copilot release workflow), so a new release shows here without changing this site.
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import CmdBlock from '../components/CmdBlock.astro';
 import { VERSION, REPO } from '../data/site.mjs';
-import { CHANGELOG } from '../data/changelog.mjs';
+import { env } from 'cloudflare:workers';
+import { listReleases } from '../lib/registry/releases.js';
 
+export const prerender = false;
+
+let CHANGELOG = [];
+let failed = false;
+try { CHANGELOG = await listReleases(env.DB); } catch { failed = true; }
+// 2026-12-21 -> 21 December 2026
+const day = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 // `code` in an entry becomes <code>.
@@ -39,13 +48,14 @@ const fmt = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`
   </section>
 
   <section class="mx-auto max-w-4xl px-5 pb-20">
+    {failed && <p class="mb-5 rounded-2xl border border-border/80 bg-card p-6 text-sm text-muted-foreground">The list of releases could not be loaded just now. Every release is on GitHub, linked below.</p>}
     <ol class="space-y-5">
       {CHANGELOG.map((r, i) => (
         <li class="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 class="font-mono text-xl font-semibold tracking-tight">{r.version}</h2>
             {i === 0 && <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Newest</span>}
-            <span class="text-sm text-muted-foreground">{r.date}</span>
+            <span class="text-sm text-muted-foreground">{day(r.date)}</span>
           </div>
           <p class="mt-2 text-sm text-muted-foreground">{r.summary}</p>
           {r.groups.map((g) => (
