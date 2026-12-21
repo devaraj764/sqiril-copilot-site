@@ -1,9 +1,9 @@
-// The Sqiril catalog, kept in a D1 database (see migrations/): apps, site guides and plugins. Every function takes the database, so tests
+// The Sqiril catalog, kept in a D1 database (see migrations/): apps, site guides and MCP servers. Every function takes the database, so tests
 // can pass their own.
 //
 //   list(db, kind)                  the listed items of one kind, newest version of each
 //   item(db, kind, id)              one item with all its versions
-//   index(db, kind, origin)         the list Sqiril reads (/apps-index.json, /guides-index.json, /plugins-index.json). Each download address
+//   index(db, kind, origin)         the list Sqiril reads (/apps-index.json, /guides-index.json, /mcp-servers-index.json; /plugins-index.json is the older name of the last, still answered). Each download address
 //                                   is on this site (/download/<kind>/<id>-<version>.zip), because Sqiril only downloads from the host that
 //                                   serves the list; that address redirects to the item's GitHub release
 //   download(db, kind, file)        where /download/<kind>/<file> sends the browser, and counts the download
@@ -22,7 +22,8 @@ const readJson = (files, name) => { try { return JSON.parse(new TextDecoder().de
  * the zip is not the item the entry names.
  *   app      a program Sqiril runs in its sandbox: app.json with the same id and version (see the developer guide)
  *   guide    a site guide, as Sqiril keeps one per website: site.json whose id is the site (example.com) and a GUIDE.md
- *   plugin   a ready-made MCP server for Sqiril to connect to: plugin.json with the same id and version, and either an https `url` or a `command`
+ *   plugin   a ready-made MCP server for Sqiril to connect to: mcp-server.json with the same id and version, and either an https `url` or a `command`.
+ *            Its public names are "mcp-server" and "mcp-servers"; "plugin" is only the key the database and the code keep.
  */
 export const KINDS = {
   app: {
@@ -46,23 +47,25 @@ export const KINDS = {
     },
   },
   plugin: {
-    plural: 'plugins', label: 'plugin', idRe: /^[a-z0-9][a-z0-9-]{0,24}$/, files: ['plugin.json'],
+    plural: 'mcp-servers', label: 'MCP server', idRe: /^[a-z0-9][a-z0-9-]{0,24}$/, files: ['mcp-server.json'],
     check(files, id, version) {
-      const m = readJson(files, 'plugin.json');
-      if (!m) return 'The zip has no readable plugin.json at its top.';
-      if (m.id !== id || m.version !== version) return `The zip's plugin.json says ${m.id} ${m.version}, not ${id} ${version}.`;
+      const m = readJson(files, 'mcp-server.json');
+      if (!m) return 'The zip has no readable mcp-server.json at its top.';
+      if (m.id !== id || m.version !== version) return `The zip's mcp-server.json says ${m.id} ${m.version}, not ${id} ${version}.`;
       const s = m.server ?? {};
       const url = typeof s.url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(s.url), command = typeof s.command === 'string' && s.command.trim();
-      if (!!url === !!command) return 'plugin.json\'s "server" needs either an https "url" or a "command", not both.';
+      if (!!url === !!command) return 'mcp-server.json\'s "server" needs either an https "url" or a "command", not both.';
       return '';
     },
   },
 };
+/** Older and public names for a kind: "plugins" is the name older Sqiril builds ask for, "mcp-server" is what a maker writes in index-entry.json. */
+const ALIASES = { plugins: 'plugin', 'mcp-server': 'plugin' };
 /** The kind a path names: "apps", "app", "guides"… → its key; throws 404 for anything else. */
 export function kindOf(word) {
   const w = String(word ?? '').toLowerCase();
-  const k = Object.keys(KINDS).find((key) => key === w || KINDS[key].plural === w);
-  if (!k) throw new HttpError(404, 'There is no such kind of item. The catalog has apps, guides and plugins.');
+  const k = Object.keys(KINDS).find((key) => key === w || KINDS[key].plural === w) || ALIASES[w];
+  if (!k) throw new HttpError(404, 'There is no such kind of item. The catalog has apps, guides and mcp-servers.');
   return k;
 }
 
@@ -93,14 +96,14 @@ export async function item(db, kind, id) {
   return { ...summary(row), versions };
 }
 
-export async function index(db, kind, origin) {
-  // An item with a `server` (a plugin that is only a pointer) needs no version row; any other item is listed through its newest version's zip.
+export async function index(db, kind, origin, key = KINDS[kind].plural) {
+  // An item with a `server` (an MCP server that is only a pointer) needs no version row; any other item is listed through its newest version's zip.
   const { results } = await db.prepare(`SELECT i.*, v.sha256, v.size, v.min_sqiril FROM items i LEFT JOIN versions v ON v.kind = i.kind AND v.item_id = i.id AND v.version = i.latest
     WHERE i.kind = ? AND i.listed = 1 AND i.status = 'released' AND ((i.server <> '' AND v.version IS NULL) OR v.yanked = 0) ORDER BY i.name COLLATE NOCASE`).bind(kind).all();
   const soon = await db.prepare("SELECT * FROM items WHERE kind = ? AND listed = 1 AND status = 'soon' ORDER BY name COLLATE NOCASE").bind(kind).all();
   return {
-    about: `The Sqiril ${KINDS[kind].plural}. Apps and guides are built and released in their own GitHub repos; a release workflow publishes each here. A plugin may be only a pointer, listed with its server.`,
-    [KINDS[kind].plural]: results.map((r) => ({
+    about: `The Sqiril ${KINDS[kind].plural}. Apps and guides are built and released in their own GitHub repos; a release workflow publishes each here. An MCP server may be only a pointer, listed with its server.`,
+    [key]: results.map((r) => ({
       kind: r.kind, id: r.id, name: r.name, version: r.latest, description: r.description, author: r.author, license: r.license, homepage: r.homepage,
       minSqirilVersion: r.min_sqiril ?? '', icon: r.icon,
       // a pointer carries what it points at; everything else is a zip with its fingerprint
@@ -155,8 +158,9 @@ export async function publish(db, claims, entry, { fetcher = fetch } = {}) {
   const tag = ref.slice('refs/tags/'.length);
 
   const e = entry && typeof entry === 'object' ? entry : {};
-  const kind = e.kind === undefined ? 'app' : String(e.kind);
-  if (!KINDS[kind]) throw new HttpError(422, 'The entry\'s kind must be "app", "guide" or "plugin".');
+  let kind = e.kind === undefined ? 'app' : String(e.kind);
+  if (!KINDS[kind] && ALIASES[kind]) kind = ALIASES[kind];
+  if (!KINDS[kind]) throw new HttpError(422, 'The entry\'s kind must be "app", "guide" or "mcp-server".');
   const K = KINDS[kind];
   const id = String(e.id ?? '').toLowerCase(), version = String(e.version ?? '');
   if (!K.idRe.test(id) || id !== String(e.id)) throw new HttpError(422, kind === 'guide' ? 'A guide\'s id is its site, in lower case (example.com).' : `The entry's id must be lower-case letters, digits and dashes (at most 25).`);

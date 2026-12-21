@@ -35,7 +35,7 @@ const parts = [
   { icon: 'zap', t: 'Site packs and maps', d: 'What it learns about a site, kept as steps it can replay. Repeat tasks run faster and use fewer tokens.', link: 'user/site-packs/' },
   { icon: 'calendar', t: 'Reminders and watchers', d: 'Recurring tasks you start with one click, and price or page watchers checked in the background with no AI.', link: 'user/watchers-and-schedules/' },
   { icon: 'layers', t: 'Apps', d: 'Add-ons such as File tools for Word, Excel, PowerPoint, PDF pages and pictures. Each runs in a sandbox, limited to the folders you choose.', link: 'user/apps/' },
-  { icon: 'plug', t: 'MCP servers and connectors', d: 'Connect the services you use, and add plugins from the Sqiril site with every tool off until you turn it on.', link: 'user/connectors/' },
+  { icon: 'plug', t: 'MCP servers and connectors', d: 'Connect the services you use, and add ready-made MCP servers from the Sqiril site with every tool off until you turn it on.', link: 'user/connectors/' },
   { icon: 'bug', t: 'Web testing', d: 'Walks through your app like a user, writes UI tests into your project and reports what broke.', link: 'web-testing/' },
   { icon: 'terminal', t: 'For your coding agent', d: 'Claude Code, Codex and others can drive your Chrome through Sqiril, with the same approval cards.', link: 'user/connectors/' },
 ];
@@ -234,19 +234,19 @@ const faq = [
     </div>
   </section>
 
-  <!-- Apps, guides and plugins, live from the catalog -->
+  <!-- Apps, guides and MCP servers, live from the catalog -->
   <section class="border-y border-border/70 bg-muted/30">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-xs font-semibold uppercase tracking-widest text-primary">Add more</p>
-          <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Apps, site guides and plugins.</h2>
+          <h2 class="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Apps, site guides and MCP servers.</h2>
           <p class="mt-3 max-w-2xl text-muted-foreground">Install them from the Apps page in Sqiril. Each is built in its own public repository and checked against its fingerprint before it is installed.</p>
         </div>
         <a href={u('apps/')} class="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium transition hover:bg-muted">Browse all <Icon name="arrow" class="size-3.5" /></a>
       </div>
       <div class="mt-8 grid gap-4 sm:grid-cols-3" data-counts data-base={base}>
-        {[['apps', 'Apps', 'Programs that give the Copilot new abilities, in a sandbox'], ['guides', 'Site guides', 'Know-how for one website: where things are and the steps'], ['plugins', 'Plugins', 'Ready-made MCP connections to other services']].map(([k, t, d]) => (
+        {[['apps', 'Apps', 'Programs that give the Copilot new abilities, in a sandbox'], ['guides', 'Site guides', 'Know-how for one website: where things are and the steps'], ['mcp-servers', 'MCP servers', 'Ready-made MCP connections to other services']].map(([k, t, d]) => (
           <div class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
             <p class="text-3xl font-semibold tracking-tight" data-count={k}>–</p>
             <p class="mt-1 font-medium">{t}</p>
@@ -352,10 +352,10 @@ const faq = [
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== t.dataset.tab));
   }));
 
-  // How many apps, guides and plugins the catalog has, and the apps themselves, from the site's own API.
+  // How many apps, guides and MCP servers the catalog has, and the apps themselves, from the site's own API.
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const root = document.querySelector<HTMLElement>('[data-counts]')?.dataset.base || '/';
-  for (const k of ['apps', 'guides', 'plugins']) {
+  for (const k of ['apps', 'guides', 'mcp-servers']) {
     fetch(`${root}api/${k}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
       const list = (j && j[k]) || [];
       const el = document.querySelector(`[data-count="${k}"]`); if (el) el.textContent = String(list.length);

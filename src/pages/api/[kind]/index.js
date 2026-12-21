@@ -1,4 +1,4 @@
-// GET /api/apps, /api/guides, /api/plugins: every listed item of that kind.
+// GET /api/apps, /api/guides, /api/mcp-servers (/api/plugins still answers): every listed item of that kind.
 import { env } from 'cloudflare:workers';
 import { handle, reply } from '../../../lib/registry/errors.js';
 import { kindOf, list } from '../../../lib/registry/registry.js';
