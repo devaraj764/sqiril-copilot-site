@@ -17,21 +17,21 @@ The Brain is what the Copilot remembers, kept on your computer in `~/.sqiril-cop
 
 - **Entities** are things in your world: people, organizations, places, sites, projects, products and topics. You are entity number one.
 - **Relations** connect them, each with a readable sentence: *You are allergic to peanuts*, *Ravi is your accountant*. Some have one current value (where you live); a newer one replaces the old and the old stays as history.
-- **Keywords** point to an entity without naming it, so "dinner" can lead to *peanuts*.
 - **Mentions** say which saved items are about which entities.
 
 You can tell it things directly (*remember that I prefer short bullet points*), pin a fact so it is always kept in mind, and edit or delete anything in the **Brain** page of the control panel. It also learns in the background from finished tasks, and shows what it learned so you can correct it.
 
 ## The Brain page
 
-The page shows what you most likely want to look at, in four tabs, each with a plain description under its title:
+The page opens on a **graph**: people and things are the dots, and the lines between them are how they relate. Drag to move, scroll to zoom, click a dot to open it, and hover a dot or a line to see what it is. A side panel has a check box for each kind (people, places, projects and so on, with how many of each), so a large Brain stays easy to read, plus three more: names on the dots, words on the lines and inferred (dashed) lines. Orange lines are facts you pinned. The search box above the graph finds a person or thing and what is linked to it.
 
-- **People & things**: who and what it has learned about. Open one to see everything linked to it.
+A menu in the header switches to the lists, each with a plain description under its title:
+
+- **People & things**: who and what it has learned about, one short line each. Open one to see everything linked to it.
 - **Past tasks**: a one-line note of what each finished task did.
 - **Documents**: reports, lists and files it wrote or you added.
 - **Websites**: what it has learned about each site.
-
-The detailed lists, **Facts** (every relation as one sentence) and **Trigger words** (the keywords), are under **More**. Most people never need them. A search box at the top searches everything at once.
+- **Facts**: every relation as one sentence.
 
 Reminders and watchers are on their own page, and the memory switches are on the **Memory** page (see below).
 
@@ -41,9 +41,14 @@ Earlier tasks, saved pages, documents and data are stored as items you can searc
 
 ## When it is used
 
-Memory is **not** looked up for every message. A task like "open YouTube" or "weather in Pune" gets none. It is used when you point at your own past or preferences (*my*, *last time*, *usual*, *remember*, *favorite*…) or name something it has notes on, such as a person or a place. Notes you pinned are always included. The chat shows a short line when memory was used.
+Memory is **not** looked up for every message. A task like "open YouTube" or "weather in Pune" gets none. It is used when you point at your own past or preferences (*my*, *last time*, *usual*, *remember*, *do I*, *favorite*…) or name something it has notes on, such as a person, a place, a longer name by one of its words (*Atlas* for *Project Atlas*), or the site you have open. A word for how someone relates to you, like *my sister*, leads to that person too. Notes you pinned are always included. The chat shows a short line when memory was used.
 
-If a task needs memory but sounds general, the Copilot can still search the Brain itself with its `search_knowledge` tool.
+It then works in two steps, so the Copilot gets a few notes that matter and not a pile:
+
+1. **Find candidates.** The names, words and site above, and search by meaning if Hybrid Brain is on, give a list of notes that might matter.
+2. **Check them.** A short question to your background model keeps only the notes the task needs. Pinned notes stay whatever it says. It can only choose from the list, never invent a note, and if it is slow or fails, plain rules pick a few notes instead. This step is one extra model call, about two to four seconds, and only for tasks that use memory.
+
+If a task needs something personal that was not handed over (what you eat, how you like to travel, who someone is), the Copilot can ask the Brain a short question with its `search_knowledge` tool. The same check applies, so a question worded differently from the note, such as "dietary needs" for *Is vegetarian*, still finds it.
 
 ## Memory settings
 
