@@ -61,19 +61,14 @@ const secondary = `${btn} border border-border bg-background hover:border-primar
 
         <!-- macOS -->
         <div role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" data-panel="mac" hidden>
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid gap-3">
             <a href={releases} data-asset="mac-arm" class={primary}>
               <Icon name="download" class="size-6 shrink-0" />
               <span class="min-w-0 flex-1"><span class="block text-base font-semibold">Apple silicon</span><span class="block text-sm opacity-85">M1 or newer</span></span>
               <span data-size class="text-sm opacity-85"></span>
             </a>
-            <a href={releases} data-asset="mac-intel" class={secondary}>
-              <Icon name="download" class="size-6 shrink-0 text-primary" />
-              <span class="min-w-0 flex-1"><span class="block text-base font-semibold">Intel</span><span class="block text-sm text-muted-foreground">Older Macs</span></span>
-              <span data-size class="text-sm text-muted-foreground"></span>
-            </a>
           </div>
-          <p class="mt-3 text-xs text-muted-foreground">Not sure? Apple menu › About This Mac: "Chip: Apple M…" is Apple silicon, "Processor: Intel" is Intel.</p>
+          <p class="mt-3 text-xs text-muted-foreground">Apple silicon only. Not sure? Apple menu › About This Mac: "Chip: Apple M…" is Apple silicon. Macs with an Intel processor are not supported.</p>
           <ol class="mt-6 space-y-2.5 text-sm text-muted-foreground">
             <li class="flex gap-3"><span class="step">1</span>Open the .dmg and drag Sqiril Copilot to Applications.</li>
             <li class="flex gap-3"><span class="step">2</span><span>The first time, <b class="text-foreground">Control-click</b> the app and choose <b class="text-foreground">Open</b>. It is not signed with an Apple certificate yet.</span></li>
@@ -161,7 +156,7 @@ const secondary = `${btn} border border-border bg-background hover:border-primar
       return;
     }
     const v = document.querySelector('[data-dl-version]'); if (v && data.tag) v.textContent = data.tag.replace(/^v/, '');
-    for (const id of ['windows', 'mac-arm', 'mac-intel']) {
+    for (const id of ['windows', 'mac-arm']) {
       const a = document.querySelector<HTMLAnchorElement>(`[data-asset="${id}"]`), f = pickAssets(data.assets, id)[0];
       if (a && f) { a.href = f.url; a.title = f.name; setSize(a, f.size); }
     }

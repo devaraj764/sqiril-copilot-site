@@ -6,7 +6,7 @@ export const REQUIREMENTS = [
   ['Chrome or Chromium', 'The extension is Chrome only, so your Google and other sign-ins keep working.'],
   ['Nothing else to install first', 'The app brings its own runtime. There is no terminal step and no account to make.'],
   ['A coding agent', 'Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, signed in once. Sqiril uses its sign-in; it never asks for an API key. Or use any model with your own key.'],
-  ['Windows, macOS or Linux', '64-bit: Windows, a Mac with Apple silicon or Intel, or Linux with WebKitGTK 4.1 (most current distributions have it). About 130 MB more if you turn on Hybrid Brain.'],
+  ['Windows, macOS or Linux', '64-bit: Windows, a Mac with Apple silicon, or Linux with WebKitGTK 4.1 (most current distributions have it). About 130 MB more if you turn on Hybrid Brain.'],
 ];
 export const KEEP = [
   { t: 'Close the window, it keeps working', cmd: '', d: 'Closing the window hides it; Sqiril Copilot keeps running in the tray (the menu bar on a Mac), so reminders and watchers still work. To stop it, choose Quit from the tray icon.' },

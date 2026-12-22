@@ -38,7 +38,7 @@ const RELEASE = [
 test('downloads: each system gets its own installer, best first, and never the updater files or the old package', () => {
   const names = (id) => pickAssets(RELEASE, id).map((a) => a.name);
   assert.deepEqual(names('mac-arm'), ['Sqiril.Copilot_0.1.0_aarch64.dmg']);
-  assert.deepEqual(names('mac-intel'), ['Sqiril.Copilot_0.1.0_x64.dmg']);
+  assert.deepEqual(names('mac-intel'), [], 'there is no Intel Mac build');
   assert.deepEqual(names('windows'), ['Sqiril.Copilot_0.1.0_x64-setup.exe', 'Sqiril.Copilot_0.1.0_x64_en-US.msi']);
   assert.deepEqual(names('linux'), ['Sqiril.Copilot_0.1.0_amd64.deb', 'Sqiril.Copilot_0.1.0_amd64.AppImage', 'Sqiril.Copilot-0.1.0-1.x86_64.rpm']);
   for (const p of PLATFORMS) for (const a of pickAssets(RELEASE, p.id)) assert.ok(!/\.(sig|json|tgz)$|tar\.gz$/.test(a.name), a.name);
@@ -58,7 +58,7 @@ test('downloads: Linux gets one pasteable line per file; other systems and odd n
 test('downloads: a release with no installers (the old command-line package only) offers nothing, and so does a bad address', () => {
   const old = [gh('sqiril-copilot.tgz', 1_170_000)];
   for (const p of PLATFORMS) assert.deepEqual(pickAssets(old, p.id), [], p.id);
-  assert.deepEqual(pickAssets([{ name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'https://evil.example/x.dmg' }, { name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'javascript:alert(1)' }], 'mac-intel'), [], 'only github.com addresses');
+  assert.deepEqual(pickAssets([{ name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'https://evil.example/x.dmg' }, { name: 'Sqiril.Copilot_0.1.0_x64.dmg', url: 'javascript:alert(1)' }], 'mac-arm'), [], 'only github.com addresses');
   assert.deepEqual(pickAssets(undefined, 'windows'), []); assert.deepEqual(pickAssets(RELEASE, 'nope'), []);
 });
 

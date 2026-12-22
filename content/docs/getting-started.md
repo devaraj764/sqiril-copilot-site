@@ -17,7 +17,7 @@ Sqiril Copilot has two parts:
 
 ## What you need
 
-- Windows, macOS (Apple silicon or Intel) or Linux.
+- Windows, macOS (Apple silicon) or Linux.
 - Chrome or Chromium.
 - An AI to do the thinking. Either a coding agent already installed and signed in (Claude Code, Codex, Gemini CLI, Antigravity or OpenCode), which uses that app's own sign-in or subscription, or a model API with your own key, or a model on your computer (Ollama or LM Studio).
 

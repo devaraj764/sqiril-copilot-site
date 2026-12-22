@@ -46,12 +46,6 @@ const releases = `${REPO}/releases/latest`;
     return data;
   }
 
-  // Apple silicon or Intel: only some browsers say. Unknown means Apple silicon (every Mac since late 2020), and the status line says where Intel is.
-  async function macArch() {
-    try { const h = await (navigator as any).userAgentData?.getHighEntropyValues?.(['architecture']); if (h?.architecture === 'x86') return 'intel'; } catch { /* not offered */ }
-    return 'arm';
-  }
-
   const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-downloads]'));
   if (nodes.length) {
     const os = detectOs(navigator.userAgent);
@@ -97,7 +91,7 @@ const releases = `${REPO}/releases/latest`;
         return;
       }
       if (!os) return;
-      const id = os === 'mac' ? ((await macArch()) === 'intel' ? 'mac-intel' : 'mac-arm') : os;
+      const id = os === 'mac' ? 'mac-arm' : os;
       const main = pickAssets(data.assets, id)[0];
       const name = PLATFORMS.find((p) => p.id === id)?.name || '';
       if (!main) { setMain('See all downloads', nodes[0].dataset.releases || '#'); setStatus(`Version ${version} has no installer for ${name} yet.`); return; }
@@ -113,7 +107,7 @@ const releases = `${REPO}/releases/latest`;
         box.appendChild(code); box.appendChild(b);
         n.querySelector('[data-dl-status]')?.after(box);
       });
-      setStatus(`Version ${version} · ${main.name}${main.size ? ` · ${humanSize(main.size)}` : ''}${os === 'mac' ? ' · On an Intel Mac, choose the Intel download below' : ''}`);
+      setStatus(`Version ${version} · ${main.name}${main.size ? ` · ${humanSize(main.size)}` : ''}${os === 'mac' ? ' · Apple silicon only: Macs with an Intel processor are not supported' : ''}`);
     })();
   }
 </script>

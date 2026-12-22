@@ -4,7 +4,6 @@
 // (.sig, .tar.gz, latest.json) and the old command-line package (.tgz) are never offered as a download.
 export const PLATFORMS = [
   { id: 'mac-arm', os: 'mac', name: 'macOS', title: 'macOS · Apple silicon', sub: 'M1 or newer' },
-  { id: 'mac-intel', os: 'mac', name: 'macOS', title: 'macOS · Intel', sub: 'Older Macs' },
   { id: 'windows', os: 'windows', name: 'Windows', title: 'Windows', sub: '64-bit' },
   { id: 'linux', os: 'linux', name: 'Linux', title: 'Linux', sub: '64-bit, choose a package' },
 ];
@@ -13,12 +12,10 @@ const OFFER = (n) => !/\.(sig|json|tgz|zip|sha256|txt)$|\.tar\.gz$/i.test(n);
 const ARM = /(aarch64|arm64)/i;
 const arm = (n) => ARM.test(n);
 const notArm = (n) => !ARM.test(n);
-const intel = (n) => !ARM.test(n) && /(x64|x86_64|amd64|intel)/i.test(n);
 
 // [file pattern, what to call it, architecture test]; the first kind that has a file comes first.
 const KINDS = {
   'mac-arm': [[/\.dmg$/i, 'Disk image (.dmg)', arm]],
-  'mac-intel': [[/\.dmg$/i, 'Disk image (.dmg)', intel]],
   windows: [[/-setup\.exe$/i, 'Installer (.exe)', notArm], [/\.msi$/i, 'Installer (.msi)', notArm]],
   // Linux: the .deb comes first because it is a real install (menu entry, uninstall); the AppImage is a file you run.
   linux: [[/\.deb$/i, 'Ubuntu, Debian (.deb)', notArm], [/\.AppImage$/i, 'AppImage', notArm], [/\.rpm$/i, 'Fedora (.rpm)', notArm]],
