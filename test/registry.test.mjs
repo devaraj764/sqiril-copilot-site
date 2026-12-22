@@ -193,7 +193,7 @@ test('the list says which apps are tool packs and which are Coming soon, and a f
   const i = await index(db, 'app', 'https://apps.example');
   assert.deepEqual(i.apps.map((a) => a.id), ['file-tools'], 'only released apps have a download');
   assert.equal(i.apps[0].toolsOnly, true, 'File tools is a tool pack: no screen');
-  assert.deepEqual(i.soon.map((a) => a.id), ['docs', 'notes', 'pdf', 'sheets', 'slides']);
+  assert.deepEqual(i.soon.map((a) => a.id), ['docs', 'notes', 'pdf', 'sheets']);
   assert.equal(i.soon.find((a) => a.id === 'sheets').homepage, 'https://github.com/devaraj764/sqiril-sheets');
   assert.ok(!('url' in i.soon[0]) && !('sha256' in i.soon[0]), 'a soon item offers nothing to download');
   const all = await list(db, 'app');
@@ -208,7 +208,7 @@ test('the list says which apps are tool packs and which are Coming soon, and a f
   const j = await index(db, 'app', 'https://apps.example');
   assert.deepEqual(j.apps.map((a) => a.id), ['file-tools', 'sheets']);
   assert.equal(j.apps.find((a) => a.id === 'sheets').toolsOnly, undefined);
-  assert.deepEqual(j.soon.map((a) => a.id), ['docs', 'notes', 'pdf', 'slides']);
+  assert.deepEqual(j.soon.map((a) => a.id), ['docs', 'notes', 'pdf']);
 
   // A new File tools release that does not mention the flag leaves it as it was; one that says false clears it.
   const f = release({ id: 'file-tools', version: '0.2.0' });
@@ -224,14 +224,14 @@ test('the list says which apps are tool packs and which are Coming soon, and a f
 test('the editors listed as Coming soon come with an icon, and the list serves it', async () => {
   const { db } = freshDb({ seed: true });
   const soon = (await index(db, 'app', 'https://apps.example')).soon;   // the list the apps API serves
-  assert.deepEqual(soon.map((s) => s.id), ['docs', 'notes', 'pdf', 'sheets', 'slides']);
+  assert.deepEqual(soon.map((s) => s.id), ['docs', 'notes', 'pdf', 'sheets']);
   for (const s of soon) assert.match(s.icon, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/, `${s.id} has an icon`);
 });
 
 test('the list says which kinds of file an app opens: from the editors listed before, and from a release that says it', async () => {
   const { db } = freshDb({ seed: true });
   const soon = (await index(db, 'app', 'https://apps.example')).soon;
-  assert.deepEqual(Object.fromEntries(soon.map((s) => [s.id, s.opens])), { docs: ['.docx'], notes: ['.md', '.markdown', '.txt'], pdf: ['.pdf'], sheets: ['.xlsx', '.xlsm'], slides: ['.pptx'] });
+  assert.deepEqual(Object.fromEntries(soon.map((s) => [s.id, s.opens])), { docs: ['.docx'], notes: ['.md', '.markdown', '.txt'], pdf: ['.pdf'], sheets: ['.xlsx', '.xlsm'] });
   const [ft] = (await index(db, 'app', 'https://apps.example')).apps;
   assert.equal(ft.opens, undefined, 'an app that opens nothing does not say so');
   // a release of Sheets says what it opens: written down, cleaned (lower case, only real extensions, no repeats)
